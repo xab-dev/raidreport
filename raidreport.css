@@ -1,50 +1,80 @@
 /* Ce qui est propre à RaidReport ; tout le reste vient de Foudre (foudre/). */
 .page { max-width: 1120px; margin: 0 auto; padding: var(--e5) var(--e4) var(--e6); display: grid; gap: var(--e4); }
-.tete { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e4); flex-wrap: wrap; margin-bottom: var(--e3); }
-.sur-titre { letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--e1); }
+/* En haut : la marque à gauche, l'aide et le thème à droite. Puis le titre, puis la recherche et l'action. */
+.haut { display: flex; justify-content: space-between; align-items: center; gap: var(--e2) var(--e4); flex-wrap: wrap; margin-bottom: calc(-1 * var(--e2)); }
+.tete { display: grid; gap: var(--e1); }
+.sur-titre { letter-spacing: .08em; text-transform: uppercase; }
 #rapport { display: grid; gap: var(--e4); }
-.grille { display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
-.titre-section { margin-top: var(--e4); }
+/* Les cartes d'une rangée à la même hauteur ; une liste dépliée rend sa hauteur à chacune, sinon ses voisines s'étireraient à vide. */
+.grille { display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.grille:has([aria-expanded="true"]) { align-items: start; }
+/* Quatre cartes : deux par rangée plutôt que trois et une seule. */
+.grille.paire { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+/* Un titre de section, et un filet qui court jusqu'au bord : la page se découpe d'un coup d'œil. */
+.titre-section { margin-top: var(--e4); display: flex; align-items: center; gap: var(--e4); }
+.titre-section::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
+/* Les liens et le bouton glissé dans une phrase : la glace, soulignée, sans cadre. */
+a, .lien { color: var(--glace); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover, .lien:hover { text-decoration-thickness: 2px; }
+.lien { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 
-.commandant { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: var(--e5); align-items: center; }
-.commandant .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e4); }
-@media (max-width: 760px) { .commandant, .commandant .chiffres { grid-template-columns: 1fr 1fr; } }
+.commandant { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--e4) var(--e5); align-items: center; }
+.commandant .chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e4); border-top: 1px solid var(--bord); padding-top: var(--e4); }
+@media (max-width: 760px) {
+  .commandant { grid-template-columns: 1fr; }
+  .commandant .chiffres { grid-template-columns: 1fr 1fr; }
+}
+.chiffre .valeur { white-space: nowrap; }
 .chiffre .detail { color: var(--doux); font-size: var(--t-petit); }
 
 .sous { color: var(--doux); font-size: var(--t-petit); margin: calc(-1 * var(--e2)) 0 var(--e3); }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e5); }
 @media (max-width: 640px) { .deux { grid-template-columns: 1fr; } }
-.deux h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.deux h4, .groupe h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
 
-ul.classement > li { flex-wrap: wrap; row-gap: var(--e1); }
-.rang { font: 600 var(--t-sous) var(--titres); color: var(--efface); width: 1.3em; }
-li:first-child > .rang { color: var(--texte); }
+/* Une ligne de classement : une grille fixe, pour que toutes les lignes aient la même forme, quel que soit le nom.
+   Chaque morceau a sa colonne : une profession inconnue (pas d'icône) ne décale rien. */
+ul.classement > li { display: grid; grid-template-columns: 1.4em 26px minmax(0, 1fr) auto; column-gap: var(--e3); row-gap: var(--e1); align-items: center; }
+ul.classement > li > .rang { grid-column: 1; }
+ul.classement > li > .metier { grid-column: 2; }
+ul.classement > li > .qui { grid-column: 3; }
+ul.classement > li > .valeur-ligne { grid-column: 4; }
+ul.classement > li > .extra { grid-column: 3 / -1; text-align: right; margin-top: calc(-1 * var(--e1)); }
+ul.classement > li > .jauge { grid-column: 2 / -1; height: 4px; border: 0; }
+.rang { font: 600 var(--t-sous) var(--titres); color: var(--efface); }
+.rang.premier { color: var(--texte); }
 .qui { display: grid; min-width: 0; }
 .qui .nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.valeur-ligne { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; text-align: right; }
+.qui .petit { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valeur-ligne { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .valeur-ligne small { display: block; font: 400 var(--t-petit) var(--corps); color: var(--doux); }
-ul.classement .jauge { flex-basis: 100%; height: 4px; border: 0; margin-left: calc(1.3em + var(--e3)); }
 
 .recherche { max-width: 420px; }
 .recherche label { font-weight: 400; }
 
-.commandant .note { grid-column: 1 / -1; display: flex; gap: var(--e4); align-items: center; border-top: 1px solid var(--bord); padding-top: var(--e4); }
+.commandant .note { display: flex; gap: var(--e4); align-items: center; }
 .note-chiffre { font: 600 var(--t-grand)/1 var(--titres); font-variant-numeric: tabular-nums; }
 .note-chiffre span { font-size: var(--t-sous); color: var(--doux); margin-left: 2px; }
 .verdict { font: 600 var(--t-sous) var(--titres); }
 
 /* Le joueur cherché : la glace veut dire « choisi ». */
-ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(--glace); padding-left: var(--e2); }
+/* Le fond déborde dans la marge de la carte : le contenu reste aligné sur les autres lignes. */
+ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(--glace); margin-inline: calc(-1 * var(--e3)); padding-inline: var(--e3); }
 .personnel { border-color: var(--glace); }
-.places { list-style: none; margin: var(--e4) 0 0; padding: 0; display: grid; gap: var(--e3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.personnel .groupe { margin-top: var(--e4); }
+.personnel .groupe h4 { margin: 0 0 var(--e2); }
+.places { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .places li { display: grid; padding: var(--e2) var(--e3); border: 1px solid var(--bord); border-radius: var(--angle); background: var(--carte-creux); }
 .places li strong { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; }
-.places li.podium { border-color: var(--glace); }
-.places li.vide strong { color: var(--efface); }
+/* Le podium : la glace (« choisi »), en fond, en contour et sur le rang. */
+.places li.podium { border-color: var(--glace); background: linear-gradient(var(--choisi), var(--choisi)), var(--carte-creux); }
+.places li.podium .rang-perso { color: var(--glace); font-weight: 600; }
+.places li.vide strong, .places li.vide .rang-perso { color: var(--efface); }
 
-.deplier { margin-top: var(--e3); }
-.tout { margin-top: var(--e3); }
-.tout ul.liste > li { padding: 5px 0; font-size: var(--t-petit); }
+/* Le texte du bouton discret s'aligne sur celui de la carte (son retrait : 10 px de marge et 1 px de contour). */
+.deplier { margin: var(--e2) 0 0 -11px; }
+.tout ul.liste > li { padding: 6px 0; }
+.tout ul.liste > li:first-child { border-top: 1px solid var(--bord); }
 
 .envoi { display: flex; gap: var(--e4); align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .envoi p { margin: 0; max-width: 60ch; }
@@ -53,3 +83,50 @@ ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(
 .reglages label { display: grid; gap: var(--e1); }
 ul.raids > li { flex-wrap: wrap; }
 .cc-squad { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }
+
+/* Les chiffres en couleur (KD, note) ; jamais les pseudos. */
+.teinte-ok { color: var(--etat-ok); }
+.teinte-attention { color: var(--etat-attention); }
+.teinte-alerte { color: var(--etat-alerte); }
+.note-chiffre.teinte-ok span, .note-chiffre.teinte-attention span, .note-chiffre.teinte-alerte span { color: inherit; opacity: .7; }
+
+/* Icônes du jeu : 32 px servies, affichées à 20 (24 dans un titre). */
+/* L'arrondi ne touche que l'icône de superspeed, la seule à fond plein (une icône de compétence, faute de celle du boon). */
+.icone { width: 20px; height: 20px; align-self: center; vertical-align: -4px; flex: none; border-radius: 4px; }
+h2 .icone, h3 .icone { width: 24px; height: 24px; margin-right: var(--e2); vertical-align: -3px; }
+/* Profession : la silhouette du jeu sert de masque, peinte aux couleurs habituelles des professions (celles d'Elite Insights) ;
+   le jour, foncées pour tenir sur fond blanc. Foncées en oklch : la teinte garde son éclat, là où le mélange au noir en sRGB virait au marron. */
+.icone.metier { display: inline-block; background: var(--metier, var(--doux)); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+[data-theme="clair"] .icone.metier { background: oklch(from var(--metier, var(--doux)) calc(l * .68) calc(c * 1.25) h); }
+.metier.guardian { --metier: #72c1d9; } .metier.revenant { --metier: #d16e5a; } .metier.warrior { --metier: #ffd166; }
+.metier.engineer { --metier: #d09c59; } .metier.ranger { --metier: #8cdc82; } .metier.thief { --metier: #c08f95; }
+.metier.elementalist { --metier: #f68a87; } .metier.mesmer { --metier: #b679d5; } .metier.necromancer { --metier: #52a76f; }
+.places .icone { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+
+/* La recherche à gauche, « Load my logs » à droite ; en fenêtre étroite, le bouton passe dessous. */
+.barre { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e3) var(--e4); flex-wrap: wrap; }
+.recherche { flex: 1 1 360px; max-width: 560px; }
+.recherche .gestes { flex-wrap: nowrap; }
+.recherche .champ { flex: 1; min-width: 0; }
+.recherche .pastille { margin-left: var(--e1); }
+/* Pas encore là : un mot grisé, sans le cadre en pointillés qui attire l'œil. */
+.bouton.bientot:disabled { border-color: transparent; white-space: nowrap; }
+.bouton.bientot .pastille { color: var(--efface); border-color: var(--bord); }
+dialog.aide { max-width: 620px; }
+dialog.aide ul, dialog.aide ol { padding-left: 1.2em; display: grid; gap: var(--e2); margin: var(--e3) 0 var(--e4); }
+dialog.aide code { overflow-wrap: anywhere; }
+.pied { margin-top: var(--e5); text-align: center; }
+
+/* Le thème : un interrupteur. La nuit, le rond à gauche et la lune ; le jour, le soleil et le rond à droite. */
+.bascule { position: relative; width: 64px; height: 32px; padding: 0; border-radius: 16px; border: 1px solid var(--bord); background: var(--carte-creux); box-shadow: inset 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; }
+.bascule .rond { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--texte); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); transition: transform var(--d-court) var(--courbe); }
+.bascule[aria-checked="true"] .rond { transform: translateX(32px); }
+.bascule svg { position: absolute; top: 7px; width: 18px; height: 18px; fill: none; stroke: var(--doux); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--d-court); }
+.bascule .soleil { left: 8px; opacity: 0; }
+.bascule .lune { right: 8px; }
+.bascule[aria-checked="true"] .soleil { opacity: 1; }
+.bascule[aria-checked="true"] .lune { opacity: 0; }
+[data-theme="clair"] .bascule .rond { background: var(--carte); }
+/* Le glyphe ne remplit pas son carré de 32 px : un cran plus grand que les icônes de boon. */
+ul.classement .icone.metier { width: 26px; height: 26px; }
+h2 .icone.metier { width: 30px; height: 30px; vertical-align: -5px; }

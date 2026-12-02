@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>RaidReport</title>
+  <title>RaidReport · unofficial GW2 fan site</title>
   <link rel="stylesheet" href="foudre/foudre.css">
   <link rel="stylesheet" href="foudre/socle.css">
   <link rel="stylesheet" href="foudre/mouvement.css">
@@ -14,26 +14,64 @@
 </head>
 <body>
   <main class="page">
+    <div class="haut">
+      <p class="sur-titre petit doux">RaidReport · WvW</p>
+      <nav class="menu gestes" aria-label="Help">
+        <button class="bouton discret" type="button" data-fenetre="site">How it works</button>
+        <button class="bouton discret" type="button" data-fenetre="logs">Record your own logs</button>
+        <button id="aller-passes" class="bouton discret" type="button" hidden>Past raids</button>
+        <button id="theme" class="bascule" type="button" role="switch" aria-checked="false" aria-label="Day theme" title="Day / night">
+          <svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <span class="rond"></span>
+        </button>
+      </nav>
+    </div>
     <header class="tete">
-      <div>
-        <p class="sur-titre petit doux">RaidReport · WvW</p>
-        <h1 id="titre">Raid</h1>
-        <p id="resume" class="doux"></p>
-      </div>
-      <div class="gestes">
-        <button id="theme" class="bouton discret" type="button">Day</button>
-        <button id="charger" class="bouton principal" type="button">Load my logs</button>
-        <input id="fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
-      </div>
+      <h1 id="titre">Raid</h1>
+      <p id="resume" class="doux"></p>
     </header>
-    <div class="recherche">
-      <label for="recherche" class="petit doux">Your name, for your own report</label>
-      <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
-      <datalist id="pseudos"></datalist>
+    <div class="barre">
+      <div class="recherche">
+        <label for="recherche" class="petit doux">Your name, for your own report</label>
+        <div class="gestes">
+          <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
+          <button class="bouton discret bientot" type="button" disabled title="Tips to improve, from your own numbers. Coming in the next version.">Leak Finder <span class="pastille">soon</span></button>
+        </div>
+        <datalist id="pseudos"></datalist>
+      </div>
+      <button id="charger" class="bouton principal" type="button">Load my logs</button>
+      <input id="fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
     </div>
     <p id="etat" class="etat info" hidden></p>
     <div id="envoi" class="carte envoi" hidden></div>
     <div id="rapport"></div>
+    <footer class="petit doux pied">Unofficial fan site, not affiliated with ArenaNet or NCSOFT. Guild Wars 2 icons © ArenaNet LLC. All rights reserved.</footer>
   </main>
+
+  <dialog class="fenetre carte aide" id="aide-site" aria-labelledby="aide-site-titre">
+    <h3 id="aide-site-titre">How it works</h3>
+    <p>After the raid, the commander loads the night's ArcDPS logs here. The page turns them into this report and publishes it at its own link, for Discord.</p>
+    <ul>
+      <li><strong>Per minute present.</strong> Every ranking divides by the time you were in the fights, not raw totals: joining late doesn't cost you anything.</li>
+      <li><strong>Top 3, then everyone.</strong> "See the whole squad" opens the full ranking.</li>
+      <li><strong>Your report.</strong> Type your character or account name in the search box: your rank in every category, and your line highlighted everywhere. Bookmark it by adding <code>?player=YourName</code> to the link.</li>
+      <li><strong>Colours.</strong> Squad numbers only, never players: green is a good night, orange is average, red is rough.</li>
+      <li><strong>Only what the logs see.</strong> Healing and barrier need an addon (see "Record your own logs"). Numbers come from Elite Insights.</li>
+    </ul>
+    <button class="bouton principal fermer" type="button">Close</button>
+  </dialog>
+
+  <dialog class="fenetre carte aide" id="aide-logs" aria-labelledby="aide-logs-titre">
+    <h3 id="aide-logs-titre">Record your own logs</h3>
+    <ol>
+      <li><strong>ArcDPS.</strong> Download <code>d3d11.dll</code> from <a href="https://www.deltaconnected.com/arcdps/" target="_blank" rel="noopener noreferrer">deltaconnected.com/arcdps</a> and drop it in your Guild Wars 2 folder, next to <code>Gw2-64.exe</code>.</li>
+      <li><strong>WvW logging.</strong> In game, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> opens the ArcDPS options: in the logging settings, turn WvW logs on.</li>
+      <li><strong>Where they go.</strong> One file per fight, saved on its own in <code>Documents\Guild Wars 2\addons\arcdps\arcdps.cbtlogs</code>. Nothing else to do: keep that folder.</li>
+      <li><strong>Healing and barrier.</strong> Add the healing stats addon: download <code>arcdps_healing_stats.dll</code> from <a href="https://github.com/Krappa322/arcdps_healing_stats/releases" target="_blank" rel="noopener noreferrer">its GitHub page</a>, put it next to <code>d3d11.dll</code>, and check that its EVTC logging is on in its options. It only counts in the logs of the player who has it.</li>
+      <li><strong>Your own report.</strong> On this site, "Load my logs" and pick the <code>arcdps.cbtlogs</code> folder: the page takes the latest night. Converting the logs uploads each fight to dps.report, where it gets a public link.</li>
+    </ol>
+    <button class="bouton principal fermer" type="button">Close</button>
+  </dialog>
 </body>
 </html>

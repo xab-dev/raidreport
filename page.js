@@ -1,4 +1,6 @@
 import { rapport } from './calcul/rapport.js';
+import { PALIERS_NOTE } from './calcul/note.js';
+import { PROFESSIONS } from './professions.js';
 import { reduire } from './calcul/reduire.js';
 import { convertir } from './dpsreport.js';
 import { DATE, dateSoiree, depotDuSite, ecrireConfig, lireConfig, publier } from './publier.js';
@@ -24,11 +26,26 @@ function h(tag, attrs = {}, ...enfants) {
 }
 const nombre = (x, d = 0) => new Intl.NumberFormat(LANGUE, { maximumFractionDigits: d, minimumFractionDigits: d }).format(x);
 const court = (x) => new Intl.NumberFormat(LANGUE, { notation: 'compact', maximumFractionDigits: 1 }).format(x);
-const pourcent = (x) => new Intl.NumberFormat(LANGUE, { style: 'percent' }).format(x);
+// Au-delà de 10 000, les chiffres se lisent en milliers (122.1K) : six chiffres et un /min, l'œil décroche.
+const valeur = (x, d = 0) => (x >= 1e4 ? court(x) : nombre(x, d));
+const pourcent =(x) => new Intl.NumberFormat(LANGUE, { style: 'percent' }).format(x);
 const duree = (ms) => {
   const min = Math.round(ms / 60000);
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`;
 };
+// Icônes du jeu, copiées dans icones/ (la CSP refuse les images d'ailleurs).
+const icone = (nom) => h('img', { class: 'icone', src: `icones/${nom}.png`, alt: '', width: '20', height: '20' });
+// L'icône de profession sert de masque, peint à la couleur de sa profession de base (raidreport.css).
+function metier(profession) {
+  const base = Object.hasOwn(PROFESSIONS, profession) ? PROFESSIONS[profession] : null;
+  if (!base) return null;
+  const masque = `url("icones/${profession.toLowerCase()}.png")`;
+  return h('span', { class: `icone metier ${base}`, title: profession, 'aria-hidden': 'true', style: `-webkit-mask-image:${masque};mask-image:${masque}` });
+}
+// Les couleurs vont aux chiffres, jamais aux pseudos : on ne cible personne (Xavier, 2026-12-02).
+// KD : sous 1, le squad meurt plus qu'il ne tue ; dès 2, la soirée roule.
+const PALIERS_KD = [1, 2];
+const teinte = (x, [bas, haut]) => (x === null ? '' : x < bas ? 'teinte-alerte' : x < haut ? 'teinte-attention' : 'teinte-ok');
 const rangTexte = (n) => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 
 // Les classements, dans l'ordre de la page ; la recherche les reprend tous.
@@ -39,26 +56,36 @@ const CATEGORIES = [
   { cle: 'strips', titre: 'Strips', lignes: (r) => r.strips, d: 1, unite: '/min', sous: 'Boons removed or corrupted, per minute present.' },
   { cle: 'cc', titre: 'Crowd control', lignes: (r) => r.cc, d: 1, unite: '/min', sous: 'Stuns, knockdowns, pushes, pulls… all CC together, per minute present.',
     extra: (l) => `${nombre(l.ccDown)} led to a down`, entete: (r) => ccSquad(r.ccSquad) },
-  { cle: 'stab', titre: 'Stability', lignes: (r) => r.boons.stab, unite: ' s/min', sous: 'Seconds of stability given to the squad per minute (one stack for one second = 1).' },
-  { cle: 'resistance', titre: 'Resistance', lignes: (r) => r.boons.resistance, unite: ' s/min', sous: 'Seconds of resistance given to the squad per minute.' },
-  { cle: 'aegis', titre: 'Aegis', lignes: (r) => r.boons.aegis, unite: ' s/min', sous: 'Seconds of aegis given to the squad per minute.' },
+  { cle: 'stab', icone: 'stab', titre: 'Stability', lignes: (r) => r.boons.stab, unite: ' s/min', sous: 'Seconds of stability given to the squad per minute (one stack for one second = 1).' },
+  { cle: 'resistance', icone: 'resistance', titre: 'Resistance', lignes: (r) => r.boons.resistance, unite: ' s/min', sous: 'Seconds of resistance given to the squad per minute.' },
+  { cle: 'aegis', icone: 'aegis', titre: 'Aegis', lignes: (r) => r.boons.aegis, unite: ' s/min', sous: 'Seconds of aegis given to the squad per minute.' },
   { cle: 'blocks', titre: 'Blocks', lignes: (r) => r.blocks, d: 1, unite: '/min', sous: 'Hits blocked per minute present.' },
-  { cle: 'might', titre: 'Might', lignes: (r) => r.boons.might, unite: ' s/min', sous: 'Seconds of might given to the squad per minute (one stack for one second = 1).' },
-  { cle: 'fury', titre: 'Fury', lignes: (r) => r.boons.fury, unite: ' s/min', sous: 'Seconds of fury given to the squad per minute.' },
-  { cle: 'superspeed', titre: 'Superspeed', lignes: (r) => r.boons.superspeed, unite: ' s/min', sous: 'Seconds of superspeed given to the squad per minute.' },
+  { cle: 'might', icone: 'might', titre: 'Might', lignes: (r) => r.boons.might, unite: ' s/min', sous: 'Seconds of might given to the squad per minute (one stack for one second = 1).' },
+  { cle: 'fury', icone: 'fury', titre: 'Fury', lignes: (r) => r.boons.fury, unite: ' s/min', sous: 'Seconds of fury given to the squad per minute.' },
+  { cle: 'superspeed', icone: 'superspeed', titre: 'Superspeed', lignes: (r) => r.boons.superspeed, unite: ' s/min', sous: 'Seconds of superspeed given to the squad per minute.' },
   { cle: 'heal', titre: 'Healing', lignes: (r) => r.heal, unite: '/min', sous: 'Healing given to others, per minute present.', addon: true },
   { cle: 'barriere', titre: 'Barrier', lignes: (r) => r.barriere, unite: '/min', sous: 'Barrier given to others, per minute present.', addon: true },
   { cle: 'cleanses', titre: 'Cleanses', lignes: (r) => r.cleanses, d: 1, unite: '/min', sous: 'Conditions removed from others, per minute present.' },
 ];
 const categorie = (cle) => CATEGORIES.find((c) => c.cle === cle);
+// Les sections de la page ; le report perso reprend le même découpage. Blocks va avec le combat (Xavier, 2026-12-03).
+const SECTIONS = [
+  { titre: 'The fight', cles: ['degats', 'strips', 'cc', 'blocks'], classe: 'paire' },
+  { titre: 'Boons', cles: ['stab', 'resistance', 'aegis', 'might', 'fury', 'superspeed'] },
+  { titre: 'Support', cles: ['heal', 'barriere', 'cleanses'] },
+];
 
 const qui = (l) => h('div', { class: 'qui' }, h('span', { class: 'nom' }, l.nom), h('span', { class: 'petit doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min`));
 
+const rangCase = (rang) => h('span', { class: rang === 1 ? 'rang premier' : 'rang' }, String(rang));
+
 function ligne(l, rang, max, { d = 0, unite = '', extra, jauge = true }) {
   return h('li', { class: l.compte === moi ? 'moi' : '' },
-    h('span', { class: 'rang' }, String(rang)),
+    rangCase(rang),
+    metier(l.profession),
     qui(l),
-    h('span', { class: 'fin valeur-ligne' }, `${nombre(l.valeur, d)}${unite}`, extra && h('small', {}, extra(l))),
+    h('span', { class: 'valeur-ligne' }, `${valeur(l.valeur, d)}${unite}`),
+    extra && h('span', { class: 'extra petit doux' }, extra(l)),
     jauge && h('div', { class: 'jauge', 'aria-hidden': 'true' }, h('i', { style: `width:${max ? (100 * l.valeur) / max : 0}%` })),
   );
 }
@@ -75,7 +102,7 @@ function classement(lignes, opts = {}) {
     lignes.slice(3).map((l, i) => ligne(l, i + 4, max, opts))));
   const libelle = `See the whole squad (${lignes.length})`;
   const bouton = h('button', { class: 'bouton discret deplier', type: 'button', 'aria-expanded': 'false' }, libelle);
-  const boite = h('div', {}, tete, bouton, reste);
+  const boite = h('div', {}, tete, reste, bouton);
   bouton.addEventListener('click', () => {
     const ouvrir = bouton.getAttribute('aria-expanded') === 'false';
     bouton.setAttribute('aria-expanded', String(ouvrir));
@@ -85,14 +112,20 @@ function classement(lignes, opts = {}) {
   return boite;
 }
 
-const carte = (titre, sous, ...corps) => h('article', { class: 'carte' }, h('h3', {}, titre), sous && h('p', { class: 'sous' }, sous), ...corps);
+const carte = (titre, sous, ...corps) => h('article', { class: 'carte' }, h('h3', {}, ...[titre].flat()), sous && h('p', { class: 'sous' }, sous), ...corps);
 const carteCategorie = (cle) => {
   const c = categorie(cle);
   // L'addon ne compte que chez qui l'a : sans le dire, un healer croirait qu'il ne soigne rien.
-  return carte(c.titre, c.sous, c.entete?.(r), classement(c.lignes(r), c),
-    c.addon && h('p', { class: 'petit doux' }, "Not in this ranking? You probably don't have the arcdps healing stats addon."));
+  return carte(c.icone ? [icone(c.icone), c.titre] : c.titre, c.sous, c.entete?.(r), classement(c.lignes(r), c),
+    c.addon && h('p', { class: 'petit doux' }, "Not in this ranking? You probably don't have the arcdps healing stats addon. ", boutonFenetre('logs', 'How to install it')));
 };
-const chiffre = (nom, valeur, detail) => h('div', { class: 'chiffre' }, h('div', { class: 'nom' }, nom), h('div', { class: 'valeur' }, valeur), detail && h('div', { class: 'detail' }, detail));
+// Les fenêtres d'aide sont écrites dans index.html ; un bouton n'a qu'à les ouvrir.
+function boutonFenetre(id, texte) {
+  const b = h('button', { class: 'lien', type: 'button' }, texte);
+  b.addEventListener('click', () => $(`aide-${id}`).showModal());
+  return b;
+}
+const chiffre = (nom, valeur, detail, classe = '') => h('div', { class: 'chiffre' }, h('div', { class: 'nom' }, nom), h('div', { class: `valeur ${classe}` }, valeur), detail && h('div', { class: 'detail' }, detail));
 // Un joueur seul fait peu de CC ; ce que dit le chiffre, c'est le squad face à l'ennemi.
 const ccSquad = ({ donnes, recus }) => h('div', { class: 'cc-squad' },
   chiffre('Squad CC given', nombre(donnes), recus ? `${nombre(donnes / recus, 2)} per CC taken` : null),
@@ -101,17 +134,18 @@ const kd = (x) => (x === null ? '—' : nombre(x, 2));
 const note = (n) => nombre(n, n % 1 ? 1 : 0);
 
 function commandant(c) {
+  // La note est ce dont on parlera sur Discord : elle va à côté du nom, les chiffres dessous.
   return h('section', { class: 'carte commandant' },
-    h('div', {}, h('p', { class: 'petit doux' }, 'Commander'), h('h2', {}, c.nom ?? 'No tag'), h('p', { class: 'doux' }, c.profession ?? '')),
+    h('div', {}, h('p', { class: 'petit doux' }, 'Commander'), h('h2', {}, metier(c.profession), c.nom ?? 'No tag'), h('p', { class: 'doux' }, c.profession ?? '')),
+    h('div', { class: 'note' },
+      h('div', { class: `note-chiffre ${teinte(c.note, PALIERS_NOTE)}` }, note(c.note), h('span', {}, '/20')),
+      h('div', {}, h('p', { class: 'petit doux' }, 'Tag rating, highly subjective'), h('p', { class: 'verdict' }, c.verdict), c.pique && h('p', { class: 'doux' }, c.pique)),
+    ),
     h('div', { class: 'chiffres' },
       chiffre('Fights', String(c.fights)),
       chiffre('Raid length', duree(c.dureeMs), 'breaks included'),
-      chiffre('KD', kd(c.kd), `${c.kills} kills · ${c.morts} deaths`),
+      chiffre('KD', kd(c.kd), `${c.kills} kills · ${c.morts} deaths`, teinte(c.kd, PALIERS_KD)),
       chiffre('Not finished', String(c.downsNonAcheves), 'downed enemies who got back up'),
-    ),
-    h('div', { class: 'note' },
-      h('div', { class: 'note-chiffre' }, note(c.note), h('span', {}, '/20')),
-      h('div', {}, h('p', { class: 'petit doux' }, 'Tag rating, highly subjective'), h('p', { class: 'verdict' }, c.verdict), c.pique && h('p', { class: 'doux' }, c.pique)),
     ));
 }
 
@@ -120,9 +154,11 @@ function commandants(liste) {
   if (liste.length < 2) return null;
   return carte('The commanders', 'The tag changed hands tonight: each commander rated on their own fights.',
     h('ul', { class: 'liste classement' }, liste.map((t, i) => h('li', {},
-      h('span', { class: 'rang' }, String(i + 1)),
+      rangCase(i + 1),
+      metier(t.profession),
       h('div', { class: 'qui' }, h('span', { class: 'nom' }, t.nom), h('span', { class: 'petit doux' }, `${t.profession} · ${t.fights} fights · ${duree(t.ms)}`)),
-      h('span', { class: 'fin valeur-ligne' }, `${note(t.note)}/20`, h('small', {}, `KD ${kd(t.kd)}`))))));
+      h('span', { class: `valeur-ligne ${teinte(t.note, PALIERS_NOTE)}` }, `${note(t.note)}/20`,
+        h('small', {}, 'KD ', h('span', { class: teinte(t.kd, PALIERS_KD) }, kd(t.kd))))))));
 }
 
 function pack() {
@@ -137,22 +173,28 @@ function pack() {
 }
 
 // Le report personnel : la place du joueur cherché dans chaque classement.
+// Groupé comme la page, le podium marqué : on voit d'un coup d'œil où l'on brille.
 function personnel() {
-  const places = CATEGORIES.map((c) => {
+  const place = (cle) => {
+    const c = categorie(cle);
     const lignes = c.lignes(r);
     const i = lignes.findIndex((l) => l.compte === moi);
     return i < 0 ? null : { c, l: lignes[i], rang: i + 1, sur: lignes.length };
-  }).filter(Boolean);
-  if (!places.length) return null;
-  const { l } = places[0];
+  };
+  const groupes = [{ titre: 'The pack', cles: ['distance'] }, ...SECTIONS]
+    .map((s) => ({ titre: s.titre, places: s.cles.map(place).filter(Boolean) }))
+    .filter((g) => g.places.length);
+  if (!groupes.length) return null;
+  const { l } = groupes[0].places[0];
+  // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
+  const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
+    h('span', { class: 'petit doux' }, c.icone && icone(c.icone), c.titre),
+    h('strong', {}, l.valeur ? `${valeur(l.valeur, c.d ?? 0)}${c.unite}` : '—'),
+    h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}` : 'not your role tonight'));
   return h('section', { class: 'carte personnel' },
     h('p', { class: 'petit doux' }, 'Your report'),
-    h('h2', {}, l.nom), h('p', { class: 'doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min present`),
-    // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
-    h('ul', { class: 'places' }, places.map(({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
-      h('span', { class: 'petit doux' }, c.titre),
-      h('strong', {}, l.valeur ? `${nombre(l.valeur, c.d ?? 0)}${c.unite}` : '—'),
-      h('span', { class: 'petit' }, l.valeur ? `${rangTexte(rang)} of ${sur}` : '')))));
+    h('h2', {}, metier(l.profession), l.nom), h('p', { class: 'doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min present`),
+    groupes.map((g) => h('div', { class: 'groupe' }, h('h4', {}, g.titre), h('ul', { class: 'places' }, g.places.map(tuile)))));
 }
 
 function afficher() {
@@ -165,16 +207,13 @@ function afficher() {
     commandant(r.commandant),
     commandants(r.commandants),
     pack(),
-    h('h2', { class: 'titre-section' }, 'The fight'),
-    h('div', { class: 'grille' }, ['degats', 'strips', 'cc'].map(carteCategorie)),
-    h('h2', { class: 'titre-section' }, 'Boons'),
-    h('div', { class: 'grille' }, ['stab', 'resistance', 'aegis', 'blocks', 'might', 'fury', 'superspeed'].map(carteCategorie)),
-    h('h2', { class: 'titre-section' }, 'Support'),
-    h('div', { class: 'grille' },
-      ['heal', 'barriere', 'cleanses'].map(carteCategorie)),
+    SECTIONS.map((s) => [
+      h('h2', { class: 'titre-section' }, s.titre),
+      h('div', { class: `grille ${s.classe ?? ''}` }, s.cles.map(carteCategorie)),
+    ]),
     tesLogs && cartePublier(),
     historique(),
-  ].filter(Boolean));
+  ].flat(2).filter(Boolean));
 }
 
 // Le lien de la soirée : l'adresse du site sur GitHub Pages, même si l'on publie depuis la page locale.
@@ -246,9 +285,14 @@ function formulaire(config) {
 
 function historique() {
   if (!index?.raids?.length) return null;
-  return carte('Past raids', null, h('ul', { class: 'liste raids' }, index.raids.filter((x) => DATE.test(x.date)).map((x) => h('li', {},
-    h('a', { href: `?raid=${x.date}` }, new Date(`${x.date}T12:00`).toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
-    h('span', { class: 'petit doux' }, `${x.commandant ?? 'No tag'} · ${x.fights} fights · KD ${kd(x.morts ? x.kills / x.morts : null)}`)))));
+  const passes = carte('Past raids', null, h('ul', { class: 'liste raids' }, index.raids.filter((x) => DATE.test(x.date)).map((x) => {
+    const k = x.morts ? x.kills / x.morts : null;
+    return h('li', {},
+      h('a', { href: `?raid=${x.date}` }, new Date(`${x.date}T12:00`).toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
+      h('span', { class: 'petit doux' }, `${x.commandant ?? 'No tag'} · ${x.fights} fights · KD `, h('span', { class: teinte(k, PALIERS_KD) }, kd(k))));
+  })));
+  passes.id = 'passes';
+  return passes;
 }
 
 function etat(texte, genre = 'info') {
@@ -354,8 +398,13 @@ $('recherche').addEventListener('input', (e) => {
 $('theme').addEventListener('click', () => {
   const clair = document.documentElement.dataset.theme !== 'clair';
   document.documentElement.dataset.theme = clair ? 'clair' : '';
-  $('theme').textContent = clair ? 'Night' : 'Day';
+  $('theme').setAttribute('aria-checked', String(clair));
 });
+
+// Le menu : les fenêtres d'aide d'index.html, et un saut aux soirées passées.
+for (const b of document.querySelectorAll('[data-fenetre]')) b.addEventListener('click', () => $(`aide-${b.dataset.fenetre}`).showModal());
+for (const b of document.querySelectorAll('dialog .fermer')) b.addEventListener('click', () => b.closest('dialog').close());
+$('aller-passes').addEventListener('click', () => $('passes')?.scrollIntoView({ behavior: 'smooth' }));
 
 const lireJson = async (chemin) => {
   try {
@@ -372,6 +421,7 @@ const soireeLisible = (f) => f?.version === 1 && Array.isArray(f.rapport?.degats
 const params = new URLSearchParams(location.search);
 const raid = params.get('raid');
 index = await lireJson('raids/index.json');
+$('aller-passes').hidden = !index?.raids?.length;
 if (raid !== null) {
   $('charger').hidden = true;
   r = DATE.test(raid) ? soireeLisible(await lireJson(`raids/${raid}.json`)) : null;

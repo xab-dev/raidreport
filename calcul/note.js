@@ -10,10 +10,12 @@ const finition = ({ kills, downsEnnemis }) => (downsEnnemis ? clamp((kills / dow
 // Pack : 1200 de distance moyenne au tag = neutre (une portée longue) ; 600 = +2, 2400 = −2 ; ±3 au plus.
 const pack = ({ distanceMoyenne }) => (distanceMoyenne ? clamp(2 * Math.log2(1200 / distanceMoyenne), -3, 3) : 0);
 
+// La couleur de la note suit les verdicts : rouge sous « Decent », vert dès « Solid ».
+export const PALIERS_NOTE = [9, 13];
 const VERDICTS = [
   [17, 'Tag legend. The enemy is still talking about it on their Discord.'],
-  [13, 'Solid. The squad follows, the bags drop.'],
-  [9, 'Decent. Seen worse, seen better, mostly seen walls.'],
+  [PALIERS_NOTE[1], 'Solid. The squad follows, the bags drop.'],
+  [PALIERS_NOTE[0], 'Decent. Seen worse, seen better, mostly seen walls.'],
   [5, 'Rough night. The tag went sightseeing.'],
   [0, 'The tag was last seen charging a 60-man zerg alone.'],
 ];
