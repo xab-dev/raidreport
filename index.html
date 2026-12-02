@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>RaidReport</title>
+  <link rel="stylesheet" href="foudre/foudre.css">
+  <link rel="stylesheet" href="foudre/socle.css">
+  <link rel="stylesheet" href="foudre/mouvement.css">
+  <link rel="stylesheet" href="raidreport.css">
+  <script src="foudre/mouvement.js" defer></script>
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="tete">
+      <div>
+        <p class="sur-titre petit doux">RaidReport · WvW</p>
+        <h1 id="titre">Raid</h1>
+        <p id="resume" class="doux"></p>
+      </div>
+      <div class="gestes">
+        <button id="theme" class="bouton discret" type="button">Day</button>
+        <button id="charger" class="bouton principal" type="button">Load my logs</button>
+        <input id="fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
+      </div>
+    </header>
+    <div class="recherche">
+      <label for="recherche" class="petit doux">Your name, for your own report</label>
+      <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
+      <datalist id="pseudos"></datalist>
+    </div>
+    <p id="etat" class="etat info" hidden></p>
+    <div id="envoi" class="carte envoi" hidden></div>
+    <div id="rapport"></div>
+  </main>
+</body>
+</html>

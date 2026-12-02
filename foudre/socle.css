@@ -1,0 +1,98 @@
+/* Le socle : ce qui vaut pour toutes les créations, quelle que soit la peau.
+   Espaces, tailles, contours, coin taillé, composants. Aucune couleur écrite ici : toutes viennent
+   d'une peau (`foudre.css` pour les outils et les documents ; un jeu apporte la sienne).
+   Les noms de classes sont ceux de XCBase, pour qu'il puisse s'y raccorder plus tard. */
+:root {
+  /* Un pas de 4 px ; les écarts sautent d'un cran net pour que les groupes se voient. */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 20px; --e5: 32px; --e6: 56px;
+  --t-petit: 13px; --t-corps: 15px; --t-sous: 18px; --t-titre: 26px; --t-grand: 44px;
+  --angle: 5px; --taille: 16px; --taille-bouton: 9px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--texte); font: var(--t-corps)/1.5 var(--corps); min-height: 100vh;
+  background:
+    radial-gradient(760px 420px at 88% -6%, var(--halo-1), transparent 65%),
+    radial-gradient(820px 460px at 55% 8%, var(--halo-2), transparent 62%),
+    radial-gradient(900px 520px at 8% 0%, var(--halo-3), transparent 62%),
+    linear-gradient(var(--ciel-haut), var(--ciel-bas) 72%, var(--fond));
+  background-attachment: fixed;
+  background-color: var(--fond);
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--titres); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: var(--t-grand); } h2 { font-size: var(--t-titre); } h3 { font-size: var(--t-sous); }
+p { max-width: 72ch; text-wrap: pretty; }
+.doux { color: var(--doux); } .petit { font-size: var(--t-petit); }
+:focus-visible { outline: 2px solid var(--glace); outline-offset: 3px; }
+
+/* Un texte posé sur une image : un halo de la couleur du fond le détache, quel que soit ce qu'il y a dessous.
+   Repris du portfolio (`.hero-halo`, spec 25) : des couches serrées et doublées pour les petites lignes, larges
+   pour les titres ; invisible sur un fond de la même teinte. Le contour, sous les lettres, tient la petite ligne
+   qui passe sur une roche sombre, où le halo seul ne suffisait pas (vu le 2026-12-01). */
+.halo {
+  -webkit-text-stroke: 3px var(--voile); paint-order: stroke fill;
+  text-shadow:
+    0 0 2px var(--voile), 0 0 2px var(--voile), 0 0 6px var(--voile), 0 0 6px var(--voile),
+    0 0 14px var(--voile), 0 0 32px var(--voile), 0 0 32px var(--voile);
+}
+
+/* Le coin taillé : le seul geste de forme. `corner-shape` taille le contour et l'ombre avec lui ; un
+   navigateur qui ne le connaît pas montre un coin arrondi. */
+.carte, .verre {
+  border: 1px solid var(--bord); border-radius: var(--angle) var(--taille) var(--angle) var(--angle);
+  corner-shape: round bevel round round; box-shadow: var(--ombre); min-width: 0; padding: var(--e4);
+  background: var(--arete) top left / 46% 2px no-repeat border-box, var(--carte);
+}
+.carte > h3 { margin-bottom: var(--e3); }
+.creux { background: var(--carte-creux); border: 1px solid var(--bord); border-radius: var(--angle); padding: var(--e3) var(--e4); }
+
+.bouton {
+  border: 1px solid var(--contour); background: transparent; color: var(--texte); cursor: pointer;
+  padding: 8px 18px; border-radius: var(--angle); font: 600 14px/1.3 var(--corps); transition: border-color .15s, background .15s;
+}
+.bouton:hover { border-color: var(--contour-vif); background: var(--choisi); }
+.bouton.principal {
+  background: var(--action-fond); color: var(--action-texte); border-color: var(--action-fond); box-shadow: var(--action-lueur);
+  border-radius: var(--angle) var(--taille-bouton) var(--angle) var(--angle); corner-shape: round bevel round round;
+}
+.bouton.principal:hover { background: var(--action-vif); border-color: var(--action-vif); }
+.bouton.discret { border-color: transparent; color: var(--doux); padding-inline: 10px; }
+.bouton.discret:hover { color: var(--texte); border-color: var(--contour); }
+.bouton:disabled, .bouton[aria-disabled="true"] { color: var(--efface); border: 1px dashed var(--bord); background: none; box-shadow: none; cursor: default; }
+.gestes { display: flex; gap: var(--e2); flex-wrap: wrap; align-items: center; }
+
+.onglets { display: flex; gap: var(--e1); flex-wrap: wrap; border-bottom: 1px solid var(--bord); }
+.onglet { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--doux); padding: 8px 14px; font: 600 14px var(--corps); cursor: pointer; }
+.onglet:hover { color: var(--texte); }
+.onglet[aria-selected="true"], .onglet[aria-current="page"] { color: var(--texte); border-bottom-color: var(--glace); background: var(--choisi); }
+
+.champ { width: 100%; background: var(--carte-creux); color: var(--texte); border: 1px solid var(--contour); border-radius: var(--angle); padding: 9px 12px; font: inherit; }
+.champ::placeholder { color: var(--doux); opacity: 1; }
+.champ:hover { border-color: var(--contour-vif); }
+label { display: block; font-weight: 600; font-size: 14px; margin-bottom: var(--e1); }
+
+.pastille { display: inline-block; font: 600 12.5px/1.5 var(--corps); padding: 1px 9px; border-radius: var(--angle); border: 1px solid var(--contour); color: var(--texte); white-space: nowrap; }
+/* Un état : un signe et un mot, la couleur en plus. */
+.etat { font: 600 14px var(--corps); white-space: nowrap; }
+.etat::before { margin-right: 6px; }
+.etat.ok { color: var(--etat-ok); } .etat.ok::before { content: "✔"; }
+.etat.attention { color: var(--etat-attention); } .etat.attention::before { content: "▲"; }
+.etat.alerte { color: var(--etat-alerte); } .etat.alerte::before { content: "✖"; }
+.etat.info { color: var(--etat-info); } .etat.info::before { content: "●"; }
+
+.chiffre .nom { color: var(--doux); font-size: var(--t-petit); }
+.chiffre .valeur { font: 600 38px/1.1 var(--titres); font-variant-numeric: tabular-nums; }
+ul.liste { margin: 0; padding: 0; list-style: none; }
+ul.liste > li { padding: 9px 0; border-top: 1px solid var(--bord); display: flex; gap: var(--e3); align-items: baseline; }
+ul.liste > li:first-child { border-top: 0; }
+ul.liste .fin { margin-left: auto; }
+.jauge { height: 10px; border: 1px solid var(--contour); border-radius: 3px; background: var(--carte-creux); overflow: hidden; }
+.jauge i { display: block; height: 100%; background: var(--jauge); }
+.exact { max-width: none; border-left: 3px solid var(--violet); padding: var(--e2) var(--e3); color: var(--texte); background: var(--carte-creux); }
+.toast { display: inline-block; background: var(--carte); border: 1px solid var(--contour); box-shadow: var(--ombre); padding: 9px 17px; border-radius: var(--angle); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media print { body { background: none; } .carte, .verre { box-shadow: none; break-inside: avoid; } }

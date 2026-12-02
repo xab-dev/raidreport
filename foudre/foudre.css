@@ -1,0 +1,47 @@
+/* La peau Foudre : des variables, aucune règle de forme (elles sont dans `socle.css`).
+   Version 0.3, 2026-12-01 : les teintes partent de deux images de Xavier (la nuit d'aurore,
+   le plein jour), mesurées, puis poussées jusqu'à ce que le texte se lise (`verifier.mjs`).
+   La nuit est la peau par défaut ; le jour se pose par `data-theme="clair"` sur <html>.
+   Une peau redonne toutes les variables de ce fichier : c'est ce que `verifier.mjs` contrôle. */
+:root {
+  color-scheme: dark;
+  /* Le ciel, et les roches : une carte est plus sombre que le fond, comme l'obsidienne sous la nuit. */
+  --ciel-haut: #0d1322; --ciel-bas: #1e2540; --fond: #161c30;
+  --carte: #0a0d14; --carte-creux: #141a28;
+  --texte: #eef3fa; --doux: #a7b2c8; --efface: #69758d;
+  /* `bord` sépare, `contour` dit « ça se manie » (3:1 au moins sur la carte). */
+  --bord: #414e69; --contour: #66748f; --contour-vif: #c9d8ee;
+  --glace: #a9e2ff; --violet: #a879ff; --aurore: #7fe0a6; --magenta: #c98ad3; --ambre: #ffc24a;
+  --etat-ok: #7fe0a6; --etat-attention: #ffc24a; --etat-alerte: #ff7f7f; --etat-info: #8fc4ff;
+  /* La seule couleur d'action : la lumière de la foudre. */
+  --action-fond: #eef8ff; --action-vif: #ffffff; --action-texte: #0a0d14;
+  --action-lueur: 0 0 24px -6px rgba(169, 226, 255, .75);
+  /* L'arête qui prend la lumière, sur le haut d'une carte. */
+  --arete: linear-gradient(90deg, #7fe0a6, #a879ff 55%, transparent);
+  --ombre: 0 18px 40px -18px rgba(0, 0, 0, .75);
+  --jauge: linear-gradient(90deg, #3c8f70, #a5e7b3);
+  --choisi: rgba(169, 226, 255, .10);
+  --voile: #0b101d;
+  --halo-1: rgba(136, 210, 160, .20); --halo-2: rgba(150, 84, 165, .26); --halo-3: rgba(90, 108, 190, .18);
+  --titres: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --corps: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="clair"] {
+  color-scheme: light;
+  --ciel-haut: #a9cff3; --ciel-bas: #f1f6fc; --fond: #e6eff9;
+  --carte: #ffffff; --carte-creux: #eef4fb;
+  --texte: #12161f; --doux: #3d495f; --efface: #8391a8;
+  --bord: #9db1cb; --contour: #6f819c; --contour-vif: #12161f;
+  --glace: #1763a8; --violet: #673cc8; --aurore: #10714a; --magenta: #8a3c94; --ambre: #835400;
+  --etat-ok: #10714a; --etat-attention: #835400; --etat-alerte: #b3242b; --etat-info: #1763a8;
+  /* Le jour, l'action est l'obsidienne : le seul noir du paysage. */
+  --action-fond: #12161f; --action-vif: #2b3342; --action-texte: #ffffff;
+  --action-lueur: 0 8px 18px -8px rgba(38, 72, 118, .55);
+  --arete: linear-gradient(90deg, #e0a93e, #7db4ea 55%, transparent);
+  /* L'ombre de la neige est bleue. */
+  --ombre: 0 14px 30px -16px rgba(40, 84, 140, .38);
+  --jauge: linear-gradient(90deg, #2478bf, #68a6e0);
+  --choisi: rgba(23, 99, 168, .09);
+  --voile: #f7fbff;
+  --halo-1: rgba(255, 255, 255, .75); --halo-2: rgba(255, 255, 255, .22); --halo-3: rgba(255, 255, 255, .5);
+}

@@ -1,0 +1,55 @@
+/* Ce qui est propre à RaidReport ; tout le reste vient de Foudre (foudre/). */
+.page { max-width: 1120px; margin: 0 auto; padding: var(--e5) var(--e4) var(--e6); display: grid; gap: var(--e4); }
+.tete { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e4); flex-wrap: wrap; margin-bottom: var(--e3); }
+.sur-titre { letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--e1); }
+#rapport { display: grid; gap: var(--e4); }
+.grille { display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.titre-section { margin-top: var(--e4); }
+
+.commandant { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: var(--e5); align-items: center; }
+.commandant .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e4); }
+@media (max-width: 760px) { .commandant, .commandant .chiffres { grid-template-columns: 1fr 1fr; } }
+.chiffre .detail { color: var(--doux); font-size: var(--t-petit); }
+
+.sous { color: var(--doux); font-size: var(--t-petit); margin: calc(-1 * var(--e2)) 0 var(--e3); }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e5); }
+@media (max-width: 640px) { .deux { grid-template-columns: 1fr; } }
+.deux h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+
+ul.classement > li { flex-wrap: wrap; row-gap: var(--e1); }
+.rang { font: 600 var(--t-sous) var(--titres); color: var(--efface); width: 1.3em; }
+li:first-child > .rang { color: var(--texte); }
+.qui { display: grid; min-width: 0; }
+.qui .nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valeur-ligne { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; text-align: right; }
+.valeur-ligne small { display: block; font: 400 var(--t-petit) var(--corps); color: var(--doux); }
+ul.classement .jauge { flex-basis: 100%; height: 4px; border: 0; margin-left: calc(1.3em + var(--e3)); }
+
+.recherche { max-width: 420px; }
+.recherche label { font-weight: 400; }
+
+.commandant .note { grid-column: 1 / -1; display: flex; gap: var(--e4); align-items: center; border-top: 1px solid var(--bord); padding-top: var(--e4); }
+.note-chiffre { font: 600 var(--t-grand)/1 var(--titres); font-variant-numeric: tabular-nums; }
+.note-chiffre span { font-size: var(--t-sous); color: var(--doux); margin-left: 2px; }
+.verdict { font: 600 var(--t-sous) var(--titres); }
+
+/* Le joueur cherché : la glace veut dire « choisi ». */
+ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(--glace); padding-left: var(--e2); }
+.personnel { border-color: var(--glace); }
+.places { list-style: none; margin: var(--e4) 0 0; padding: 0; display: grid; gap: var(--e3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.places li { display: grid; padding: var(--e2) var(--e3); border: 1px solid var(--bord); border-radius: var(--angle); background: var(--carte-creux); }
+.places li strong { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; }
+.places li.podium { border-color: var(--glace); }
+.places li.vide strong { color: var(--efface); }
+
+.deplier { margin-top: var(--e3); }
+.tout { margin-top: var(--e3); }
+.tout ul.liste > li { padding: 5px 0; font-size: var(--t-petit); }
+
+.envoi { display: flex; gap: var(--e4); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.envoi p { margin: 0; max-width: 60ch; }
+.retour { display: block; white-space: normal; margin: var(--e3) 0 0; overflow-wrap: anywhere; }
+.reglages { display: grid; gap: var(--e3); margin-top: var(--e4); max-width: 60ch; }
+.reglages label { display: grid; gap: var(--e1); }
+ul.raids > li { flex-wrap: wrap; }
+.cc-squad { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }

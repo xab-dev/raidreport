@@ -1,0 +1,35 @@
+/* Le mouvement, dans Foudre depuis la 0.3 (Xav, 2026-12-01 : « reco »). À charger après `socle.css`, quand on en a besoin.
+   Où chacun sert : `foudre.md`, « Le mouvement ». Chaque effet vient d'un de ses projets, nommé au-dessus. Aucune couleur écrite : celles de la peau.
+   Le réglage du système « moins de mouvement » coupe tout (règle du socle pour le CSS, `mouvement.js` pour le reste). */
+:root {
+  /* Une courbe : part vite, se pose longuement (portfolio). Deux durées. */
+  --courbe: cubic-bezier(.22, 1, .36, 1);
+  --d-court: 150ms; --d-moyen: 240ms;
+}
+
+/* Le tiret qui glisse (portfolio, la barre de navigation) : un seul repère, il va sous l'onglet choisi. */
+.onglets.a-tiret { position: relative; }
+.onglets.a-tiret .onglet[aria-selected="true"] { border-bottom-color: transparent; }
+.onglets.a-tiret > .tiret { position: absolute; left: 0; bottom: -1px; width: 1px; height: 3px; background: var(--glace); transform-origin: left; pointer-events: none; }
+.onglets.a-tiret > .tiret.pret { transition: transform var(--d-moyen) var(--courbe); }
+
+/* L'onde d'invitation (portfolio, « Lancer ») : deux passages, 4,8 s, puis plus rien (RGAA 13.8 : moins de 5 s). */
+.invite { position: relative; }
+.invite::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--glace); border-radius: inherit; opacity: 0; pointer-events: none; animation: invite 2400ms var(--courbe) 2; }
+@keyframes invite { 0% { opacity: .8; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(1.18, 1.75); } }
+
+/* L'encre qui s'imprime (TiO-idle, la marge) : ce qui vient d'arriver dans une liste. */
+.imprime { animation: imprime 900ms ease-out; transform-origin: left center; }
+@keyframes imprime { from { opacity: 0; transform: scale(1.25); } 45% { opacity: 1; } }
+
+/* La fenêtre qui se pose (portfolio, Modal). Sans @starting-style, elle s'ouvre d'un coup. */
+dialog.fenetre { margin: auto; color: var(--texte); max-width: 460px; width: calc(100% - 40px); opacity: 0; transform: scale(.94); transition: opacity var(--d-court) ease-in, transform var(--d-court) ease-in, overlay var(--d-court) allow-discrete, display var(--d-court) allow-discrete; }
+dialog.fenetre[open] { opacity: 1; transform: none; transition-duration: var(--d-moyen); transition-timing-function: var(--courbe); }
+@starting-style { dialog.fenetre[open] { opacity: 0; transform: scale(.94); } }
+dialog.fenetre::backdrop { background: color-mix(in srgb, var(--ciel-haut) 72%, transparent); }
+
+/* L'inclinaison au pointeur (portfolio, cartes de projet). */
+.incline { transition: transform var(--d-moyen) var(--courbe); will-change: transform; }
+
+/* Déplier (XCBase, `mouvement.js`) : la boîte coupe ce qui dépasse pendant le trajet. */
+.en-mouvement { overflow: clip; }
