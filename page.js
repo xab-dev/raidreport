@@ -56,13 +56,13 @@ const CATEGORIES = [
   { cle: 'strips', titre: 'Strips', lignes: (r) => r.strips, d: 1, unite: '/min', sous: 'Boons removed or corrupted, per minute present.' },
   { cle: 'cc', titre: 'Crowd control', lignes: (r) => r.cc, d: 1, unite: '/min', sous: 'Stuns, knockdowns, pushes, pulls… all CC together, per minute present.',
     extra: (l) => `${nombre(l.ccDown)} led to a down`, entete: (r) => ccSquad(r.ccSquad) },
-  { cle: 'stab', icone: 'stab', titre: 'Stability', lignes: (r) => r.boons.stab, unite: ' s/min', sous: 'Seconds of stability given to the squad per minute (one stack for one second = 1).' },
-  { cle: 'resistance', icone: 'resistance', titre: 'Resistance', lignes: (r) => r.boons.resistance, unite: ' s/min', sous: 'Seconds of resistance given to the squad per minute.' },
-  { cle: 'aegis', icone: 'aegis', titre: 'Aegis', lignes: (r) => r.boons.aegis, unite: ' s/min', sous: 'Seconds of aegis given to the squad per minute.' },
+  { cle: 'stab', titre: 'Stability', lignes: (r) => r.boons.stab, unite: ' s/min', sous: 'Seconds of stability given to the squad per minute (one stack for one second = 1).' },
+  { cle: 'resistance', titre: 'Resistance', lignes: (r) => r.boons.resistance, unite: ' s/min', sous: 'Seconds of resistance given to the squad per minute.' },
+  { cle: 'aegis', titre: 'Aegis', lignes: (r) => r.boons.aegis, unite: ' s/min', sous: 'Seconds of aegis given to the squad per minute.' },
   { cle: 'blocks', titre: 'Blocks', lignes: (r) => r.blocks, d: 1, unite: '/min', sous: 'Hits blocked per minute present.' },
-  { cle: 'might', icone: 'might', titre: 'Might', lignes: (r) => r.boons.might, unite: ' s/min', sous: 'Seconds of might given to the squad per minute (one stack for one second = 1).' },
-  { cle: 'fury', icone: 'fury', titre: 'Fury', lignes: (r) => r.boons.fury, unite: ' s/min', sous: 'Seconds of fury given to the squad per minute.' },
-  { cle: 'superspeed', icone: 'superspeed', titre: 'Superspeed', lignes: (r) => r.boons.superspeed, unite: ' s/min', sous: 'Seconds of superspeed given to the squad per minute.' },
+  { cle: 'might', titre: 'Might', lignes: (r) => r.boons.might, unite: ' s/min', sous: 'Seconds of might given to the squad per minute (one stack for one second = 1).' },
+  { cle: 'fury', titre: 'Fury', lignes: (r) => r.boons.fury, unite: ' s/min', sous: 'Seconds of fury given to the squad per minute.' },
+  { cle: 'superspeed', titre: 'Superspeed', lignes: (r) => r.boons.superspeed, unite: ' s/min', sous: 'Seconds of superspeed given to the squad per minute.' },
   { cle: 'heal', titre: 'Healing', lignes: (r) => r.heal, unite: '/min', sous: 'Healing given to others, per minute present.', addon: true },
   { cle: 'barriere', titre: 'Barrier', lignes: (r) => r.barriere, unite: '/min', sous: 'Barrier given to others, per minute present.', addon: true },
   { cle: 'cleanses', titre: 'Cleanses', lignes: (r) => r.cleanses, d: 1, unite: '/min', sous: 'Conditions removed from others, per minute present.' },
@@ -116,7 +116,7 @@ const carte = (titre, sous, ...corps) => h('article', { class: 'carte' }, h('h3'
 const carteCategorie = (cle) => {
   const c = categorie(cle);
   // L'addon ne compte que chez qui l'a : sans le dire, un healer croirait qu'il ne soigne rien.
-  return carte(c.icone ? [icone(c.icone), c.titre] : c.titre, c.sous, c.entete?.(r), classement(c.lignes(r), c),
+  return carte([icone(c.cle), c.titre], c.sous, c.entete?.(r), classement(c.lignes(r), c),
     c.addon && h('p', { class: 'petit doux' }, "Not in this ranking? You probably don't have the arcdps healing stats addon. ", boutonFenetre('logs', 'How to install it')));
 };
 // Les fenêtres d'aide sont écrites dans index.html ; un bouton n'a qu'à les ouvrir.
@@ -165,8 +165,9 @@ function pack() {
   const lignes = r.distance;
   const opts = { jauge: false };
   const sous = 'Average distance to the tag, in game units. The commander is left out.';
-  if (!lignes.length) return carte('The pack', sous, classement(lignes));
-  return carte('The pack', sous,
+  const titre = [icone('distance'), 'The pack'];
+  if (!lignes.length) return carte(titre, sous, classement(lignes));
+  return carte(titre, sous,
     h('div', { class: 'deux' },
       h('div', {}, h('h4', {}, 'Tightest'), classement(lignes, opts)),
       h('div', {}, h('h4', {}, 'Furthest'), classement([...lignes].reverse(), opts))));
@@ -188,7 +189,7 @@ function personnel() {
   const { l } = groupes[0].places[0];
   // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
   const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
-    h('span', { class: 'petit doux' }, c.icone && icone(c.icone), c.titre),
+    h('span', { class: 'petit doux' }, icone(c.cle), c.titre),
     h('strong', {}, l.valeur ? `${valeur(l.valeur, c.d ?? 0)}${c.unite}` : '—'),
     h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}` : 'not your role tonight'));
   return h('section', { class: 'carte personnel' },
