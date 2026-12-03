@@ -28,9 +28,12 @@ a:hover, .lien:hover { text-decoration-thickness: 2px; }
 .chiffre .detail { color: var(--doux); font-size: var(--t-petit); }
 
 .sous { color: var(--doux); font-size: var(--t-petit); margin: calc(-1 * var(--e2)) 0 var(--e3); }
-.deux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e5); }
-@media (max-width: 640px) { .deux { grid-template-columns: 1fr; } }
-.deux h4, .groupe h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+/* Le pack prend toute la largeur : deux colonnes plutôt que des lignes étirées.
+   Lu ligne par ligne, pour que le dépliant continue le top au lieu de repartir en haut à gauche. */
+.pack ul.classement { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e5); }
+@media (min-width: 641px) { .pack ul.classement:not(.compact) > li:nth-child(2) { border-top: 0; } }
+@media (max-width: 640px) { .pack ul.classement { grid-template-columns: 1fr; } }
+.groupe h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
 
 /* Une ligne de classement : une grille fixe, pour que toutes les lignes aient la même forme, quel que soit le nom.
    Chaque morceau a sa colonne : une profession inconnue (pas d'icône) ne décale rien. */
@@ -73,6 +76,9 @@ ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(
 
 /* Le texte du bouton discret s'aligne sur celui de la carte (son retrait : 10 px de marge et 1 px de contour). */
 .deplier { margin: var(--e2) 0 0 -11px; }
+/* « Fold » arrive au bout d'une longue liste : centré et en glace, pour qu'on ne le rate pas. */
+.deplier[aria-expanded="true"] { display: block; margin: var(--e3) auto 0; padding-inline: 18px; color: var(--glace); border-color: var(--glace); background: var(--choisi); }
+.deplier[aria-expanded="true"]:hover { color: var(--texte); }
 .tout ul.liste > li { padding: 6px 0; }
 .tout ul.liste > li:first-child { border-top: 1px solid var(--bord); }
 
@@ -114,7 +120,9 @@ h2 .icone, h3 .icone { width: 24px; height: 24px; margin-right: var(--e2); verti
 .bouton.bientot .pastille { color: var(--efface); border-color: var(--bord); }
 dialog.aide { max-width: 620px; }
 dialog.aide ul, dialog.aide ol { padding-left: 1.2em; display: grid; gap: var(--e2); margin: var(--e3) 0 var(--e4); }
-dialog.aide code { overflow-wrap: anywhere; }
+/* Un morceau à taper ou à coller : encadré, et d'un bloc. Seul un chemin long peut se couper. */
+dialog.aide code { font-size: .92em; padding: 1px 6px; border: 1px solid var(--bord); border-radius: 4px; background: var(--carte-creux); white-space: nowrap; }
+dialog.aide code.chemin { white-space: normal; overflow-wrap: anywhere; }
 .pied { margin-top: var(--e5); text-align: center; }
 
 /* Le thème : un interrupteur. La nuit, le rond à gauche et la lune ; le jour, le soleil et le rond à droite. */
