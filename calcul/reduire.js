@@ -27,7 +27,7 @@ export function reduire(j, renomme = (p) => ({ account: p.account, name: p.name 
       ...garde(p, ['profession', 'group', 'hasCommanderTag', 'notInSquad', 'activeTimes']),
       dpsAll: [garde(p.dpsAll[0], ['damage'])],
       statsAll: [garde(p.statsAll[0], ['distToCom', 'downContribution', 'appliedCrowdControl', 'appliedCrowdControlDownContribution', 'blocked'])],
-      support: [garde(p.support[0], ['boonStrips', 'condiCleanse'])],
+      support: [garde(p.support[0], ['boonStrips', 'boonStripDownContribution', 'condiCleanse'])],
       defenses: [garde(p.defenses[0], ['blockedCount', 'deadCount', 'downCount', 'receivedCrowdControl', 'boonStrips', 'damageTaken'])],
       ...(p.extHealingStats && { extHealingStats: { outgoingHealingAllies: p.extHealingStats.outgoingHealingAllies.map((c) => [garde(c[0], ['healing'])]) } }),
       ...(p.extBarrierStats && { extBarrierStats: { outgoingBarrierAllies: p.extBarrierStats.outgoingBarrierAllies.map((c) => [garde(c[0], ['barrier'])]) } }),

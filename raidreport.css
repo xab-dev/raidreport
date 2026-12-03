@@ -20,6 +20,8 @@
 .grille:has([aria-expanded="true"]) { align-items: start; }
 /* Quatre cartes : deux par rangée plutôt que trois et une seule. */
 .grille.paire { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+/* Côte à côte, les classements partent à la même hauteur : chaque sous-titre y garde deux lignes. */
+.paire .sous { min-height: 2lh; }
 /* La mention de l'addon au bas de la carte : alignée entre Healing et Barrier, bouton « See the whole squad » ou non. */
 .carte:has(> .mention-addon) { display: flex; flex-direction: column; }
 .mention-addon { margin-top: auto; padding-top: var(--e3); }

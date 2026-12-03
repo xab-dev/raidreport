@@ -42,7 +42,7 @@ const ajouteFace = (face, p) => {
 function nouveauJoueur(p) {
   return {
     compte: p.account, nom: p.name, profession: p.profession, ms: 0,
-    downContribution: 0, degats: 0, strips: 0, cleanses: 0, blocks: 0, cc: 0, ccDown: 0, heal: 0, barriere: 0,
+    downContribution: 0, degats: 0, strips: 0, stripsDown: 0, cleanses: 0, blocks: 0, cc: 0, ccDown: 0, heal: 0, barriere: 0,
     distances: [], // [distance au tag, ms] par fight
     boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, 0])),
   };
@@ -93,6 +93,7 @@ export function rapport(fights) {
       j.downContribution += p.statsAll[0].downContribution;
       j.degats += p.dpsAll[0].damage;
       j.strips += p.support[0].boonStrips;
+      j.stripsDown += p.support[0].boonStripDownContribution ?? 0;
       j.cleanses += p.support[0].condiCleanse;
       j.blocks += p.defenses[0].blockedCount;
       j.cc += p.statsAll[0].appliedCrowdControl ?? 0;
@@ -144,7 +145,7 @@ export function rapport(fights) {
     distance,
     // Efficacité : la part des dégâts qui a mis quelqu'un à terre.
     degats: parMinute('downContribution', (j) => ({ degatsTotaux: j.degats, efficacite: j.degats ? j.downContribution / j.degats : null })),
-    strips: parMinute('strips'),
+    strips: parMinute('strips', (j) => ({ stripsDown: j.stripsDown })),
     cleanses: parMinute('cleanses'),
     blocks: parMinute('blocks'),
     cc: parMinute('cc', (j) => ({ ccDown: j.ccDown })),
