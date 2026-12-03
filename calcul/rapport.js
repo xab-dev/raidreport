@@ -49,7 +49,7 @@ const ajouteFace = (face, p) => {
 // que ses fights du rôle qui le fait (Xavier, 2026-12-03) ; `comme` s'affiche (« 11 min as healer »).
 // Sans fight de ce rôle, ou sans changement, tous ses fights comptent.
 const METIERS = [
-  { comme: 'DPS', roles: ['dps'], champs: ['downContribution', 'strips', 'cc'] },
+  { comme: 'DPS', roles: ['strip', 'dps'], champs: ['downContribution', 'strips', 'cc'] },
   { comme: 'healer', roles: ['heal'], champs: ['heal', 'barriere', 'cleanses'] },
   { comme: 'support', roles: ['stab', 'support'], champs: Object.keys(BOONS) },
 ];
