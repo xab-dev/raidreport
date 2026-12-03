@@ -2,8 +2,17 @@
 .page { max-width: 1120px; margin: 0 auto; padding: var(--e5) var(--e4) var(--e6); display: grid; gap: var(--e4); }
 /* En haut : la marque à gauche, l'aide et le thème à droite. Puis le titre, puis la recherche et l'action. */
 .haut { display: flex; justify-content: space-between; align-items: center; gap: var(--e2) var(--e4); flex-wrap: wrap; margin-bottom: calc(-1 * var(--e2)); }
-.tete { display: grid; gap: var(--e1); }
-.sur-titre { letter-spacing: .08em; text-transform: uppercase; }
+.tete { display: grid; gap: var(--e2); }
+/* Les titres comme un tableau de score : Bahnschrift resserrée, en capitales. Hors Windows, la police de repli
+   n'a pas de version étroite : le titre reste large, rien ne casse. */
+.tete h1, .titre-section { font-stretch: 75%; font-weight: 700; text-transform: uppercase; }
+.tete h1 { font-size: 56px; line-height: .95; letter-spacing: .005em; }
+/* « Raid of » s'efface au-dessus de la date : c'est elle qu'on cherche dans Discord. */
+.tete h1 .avant { display: block; margin-bottom: var(--e2); font: 600 var(--t-petit)/1 var(--corps); letter-spacing: .16em; color: var(--doux); }
+#resume strong { color: var(--texte); font-weight: 600; }
+/* Les petites étiquettes au-dessus d'un contenu : une seule voix, en capitales espacées. */
+.sur-titre, .etiquette, .chiffre .nom, .groupe h4 { font: 600 var(--t-petit)/1.3 var(--corps); letter-spacing: .08em; text-transform: uppercase; color: var(--doux); }
+.etiquette { margin-bottom: var(--e1); }
 .marque { display: flex; align-items: center; gap: var(--e2); }
 #rapport { display: grid; gap: var(--e4); }
 /* Les cartes d'une rangée à la même hauteur ; une liste dépliée rend sa hauteur à chacune, sinon ses voisines s'étireraient à vide. */
@@ -11,9 +20,10 @@
 .grille:has([aria-expanded="true"]) { align-items: start; }
 /* Quatre cartes : deux par rangée plutôt que trois et une seule. */
 .grille.paire { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
-/* Un titre de section, et un filet qui court jusqu'au bord : la page se découpe d'un coup d'œil. */
-.titre-section { margin-top: var(--e4); display: flex; align-items: center; gap: var(--e4); }
-.titre-section::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
+/* Un titre de section : l'arête du logo en trait vertical, et un filet qui court vers le bord en s'éteignant. */
+.titre-section { margin-top: var(--e4); display: flex; align-items: center; gap: var(--e3); font-size: 30px; line-height: 1; letter-spacing: .02em; }
+.titre-section::before { content: ""; width: 4px; height: .8em; border-radius: 1px; background: linear-gradient(var(--aurore), var(--violet)); }
+.titre-section::after { content: ""; flex: 1; height: 1px; margin-left: var(--e2); background: linear-gradient(90deg, var(--contour), transparent); }
 /* Les liens et le bouton glissé dans une phrase : la glace, soulignée, sans cadre. */
 a, .lien { color: var(--glace); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover, .lien:hover { text-decoration-thickness: 2px; }
@@ -34,7 +44,7 @@ a:hover, .lien:hover { text-decoration-thickness: 2px; }
 .pack ul.classement { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e5); }
 @media (min-width: 641px) { .pack ul.classement:not(.compact) > li:nth-child(2) { border-top: 0; } }
 @media (max-width: 640px) { .pack ul.classement { grid-template-columns: 1fr; } }
-.groupe h4 { margin: 0 0 var(--e1); font: 600 var(--t-petit) var(--corps); color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.groupe h4 { margin: 0 0 var(--e1); }
 
 /* Une ligne de classement : une grille fixe, pour que toutes les lignes aient la même forme, quel que soit le nom.
    Chaque morceau a sa colonne : une profession inconnue (pas d'icône) ne décale rien. */
@@ -45,20 +55,28 @@ ul.classement > li > .qui { grid-column: 3; }
 ul.classement > li > .valeur-ligne { grid-column: 4; }
 ul.classement > li > .extra { grid-column: 3 / -1; text-align: right; margin-top: calc(-1 * var(--e1)); }
 ul.classement > li > .jauge { grid-column: 2 / -1; height: 4px; border: 0; }
-.rang { font: 600 var(--t-sous) var(--titres); color: var(--efface); }
+.rang { font: 700 var(--t-sous) var(--titres); font-stretch: 75%; color: var(--efface); }
 .rang.premier { color: var(--texte); }
 .qui { display: grid; min-width: 0; }
 .qui .nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qui .petit { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .valeur-ligne { font: 600 var(--t-sous) var(--titres); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .valeur-ligne small { display: block; font: 400 var(--t-petit) var(--corps); color: var(--doux); }
+.unite { margin-left: 2px; font: 400 var(--t-petit) var(--corps); color: var(--doux); }
+.teinte-ok .unite, .teinte-attention .unite, .teinte-alerte .unite { color: inherit; opacity: .75; }
 
 .recherche { max-width: 420px; }
 .recherche label { font-weight: 400; }
 
 .commandant .note { display: flex; gap: var(--e4); align-items: center; }
-.note-chiffre { font: 600 var(--t-grand)/1 var(--titres); font-variant-numeric: tabular-nums; }
-.note-chiffre span { font-size: var(--t-sous); color: var(--doux); margin-left: 2px; }
+/* Le cadran : un anneau peint jusqu'à la note (`--part`, posé par rapport.js), le reste en creux. */
+.cadran-note { flex: none; position: relative; display: grid; place-items: center; width: 112px; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(currentColor var(--part, 0%), var(--carte-creux) 0); }
+.cadran-note::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--carte); box-shadow: inset 0 0 0 1px var(--bord); }
+.note-chiffre { position: relative; display: grid; justify-items: center; font: 700 var(--t-grand)/.9 var(--titres); font-variant-numeric: tabular-nums; }
+.note-chiffre .unite { margin: 2px 0 0; font: 600 var(--t-petit)/1 var(--titres); letter-spacing: .04em; }
+/* La nuit, l'arc luit un peu, comme le cadran du logo sur l'obsidienne. */
+:root:not([data-theme="clair"]) .cadran-note { filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 30%, transparent)); }
 .verdict { font: 600 var(--t-sous) var(--titres); }
 
 /* Le joueur cherché : la glace veut dire « choisi ». */
@@ -80,7 +98,9 @@ ul.classement > li.moi { background: var(--choisi); box-shadow: inset 3px 0 var(
 /* « Fold » arrive au bout d'une longue liste : centré et en glace, pour qu'on ne le rate pas. */
 .deplier[aria-expanded="true"] { display: block; margin: var(--e3) auto 0; padding-inline: 18px; color: var(--glace); border-color: var(--glace); background: var(--choisi); }
 .deplier[aria-expanded="true"]:hover { color: var(--texte); }
-.tout ul.liste > li { padding: 6px 0; }
+.tout ul.liste > li { padding-block: 6px; }
+/* Liste ouverte, le joueur cherché est à sa place : sa ligne ajoutée sous le top ferait doublon. */
+div:has(> .tout:not([hidden])) .hors-top { display: none; }
 .tout ul.liste > li:first-child { border-top: 1px solid var(--bord); }
 
 .envoi { display: flex; gap: var(--e4); align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -95,12 +115,18 @@ ul.raids > li { flex-wrap: wrap; }
 .teinte-ok { color: var(--etat-ok); }
 .teinte-attention { color: var(--etat-attention); }
 .teinte-alerte { color: var(--etat-alerte); }
-.note-chiffre.teinte-ok span, .note-chiffre.teinte-attention span, .note-chiffre.teinte-alerte span { color: inherit; opacity: .7; }
 
 /* Icônes du jeu : 32 px servies, affichées à 20 (24 dans un titre). */
 /* L'arrondi ne touche que l'icône de superspeed, la seule à fond plein (une icône de compétence, faute de celle du boon). */
 .icone { width: 20px; height: 20px; align-self: center; vertical-align: -4px; flex: none; border-radius: 4px; }
 h2 .icone, h3 .icone { width: 24px; height: 24px; margin-right: var(--e2); vertical-align: -3px; }
+/* Dans le titre d'une carte, l'icône du jeu tient dans une case, comme sur la barre de compétences :
+   glyphes nus et icônes déjà cadrées prennent la même forme. */
+.carte > h3 { display: flex; align-items: center; gap: var(--e3); }
+.carte > h3:has(> img.icone) { justify-content: center; }
+.carte > h3 > img.icone { width: 32px; height: 32px; margin: 0; padding: 4px; border: 1px solid var(--bord); border-radius: 4px;
+  background: var(--carte-creux); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); }
+[data-theme="clair"] .carte > h3 > img.icone { box-shadow: inset 0 1px 2px rgba(40, 84, 140, .18); }
 /* Profession : la silhouette du jeu sert de masque, peinte aux couleurs habituelles des professions (celles d'Elite Insights) ;
    le jour, foncées pour tenir sur fond blanc. Foncées en oklch : la teinte garde son éclat, là où le mélange au noir en sRGB virait au marron. */
 .icone.metier { display: inline-block; background: var(--metier, var(--doux)); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }

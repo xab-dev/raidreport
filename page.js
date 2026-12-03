@@ -14,8 +14,9 @@ let index = null;    // les soirées publiées (raids/index.json)
 
 function afficher() {
   const date = new Date(r.debut);
-  $('titre').textContent = `Raid of ${date.toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long' })}`;
-  $('resume').textContent = `${r.degats.length} players in the squad · started ${date.toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' })}`;
+  $('titre').replaceChildren(h('span', { class: 'avant' }, 'Raid of '), date.toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long' }));
+  $('resume').replaceChildren(h('strong', {}, String(r.degats.length)), ' players in the squad · started ',
+    h('strong', {}, date.toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' })));
   $('pseudos').replaceChildren(...r.degats.map((l) => h('option', { value: l.nom })));
   $('rapport').replaceChildren(...[
     moi && personnel(r, moi),

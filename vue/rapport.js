@@ -3,7 +3,7 @@
 import { PALIERS_NOTE } from '../calcul/note.js';
 import { DATE } from '../publier.js';
 import { categorie, SECTIONS } from './categories.js';
-import { boutonFenetre, carte, chiffre, duree, h, icone, kd, LANGUE, metier, nombre, note, PALIERS_KD, rangTexte, teinte, valeur } from './dom.js';
+import { avecUnite, boutonFenetre, carte, chiffre, duree, h, icone, kd, LANGUE, metier, nombre, note, PALIERS_KD, rangTexte, teinte, valeur } from './dom.js';
 
 const qui = (l) => h('div', { class: 'qui' }, h('span', { class: 'nom' }, l.nom), h('span', { class: 'petit doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min`));
 const rangCase = (rang) => h('span', { class: rang === 1 ? 'rang premier' : 'rang' }, String(rang));
@@ -13,11 +13,13 @@ function ligne(l, rang, max, moi, { d = 0, unite = '', extra, jauge = true }) {
     rangCase(rang),
     metier(l.profession),
     qui(l),
-    h('span', { class: 'valeur-ligne' }, `${valeur(l.valeur, d)}${unite}`),
+    h('span', { class: 'valeur-ligne' }, avecUnite(valeur(l.valeur, d), unite)),
     extra && h('span', { class: 'extra petit doux' }, extra(l)),
     jauge && h('div', { class: 'jauge', 'aria-hidden': 'true' }, h('i', { style: `width:${max ? (100 * l.valeur) / max : 0}%` })),
   );
 }
+
+const horsTop = (li) => (li.classList.add('hors-top'), li);
 
 // Sous 5 % du premier, ce n'était pas son rôle ce soir : la ligne n'apprend rien, le dépliant la tait.
 const PART_MINIMALE = 0.05;
@@ -30,7 +32,7 @@ function classement(lignes, moi, opts = {}) {
   const max = lignes[0].valeur;
   const rangMoi = lignes.findIndex((l) => l.compte === moi);
   const tete = h('ul', { class: 'liste classement' }, lignes.slice(0, top).map((l, i) => ligne(l, i + 1, max, moi, opts)),
-    rangMoi >= top && ligne(lignes[rangMoi], rangMoi + 1, max, moi, opts));
+    rangMoi >= top && horsTop(ligne(lignes[rangMoi], rangMoi + 1, max, moi, opts)));
   const suite = lignes.slice(top).filter((l) => !plancher || l.valeur >= PART_MINIMALE * max);
   if (!suite.length) return tete;
   const caches = lignes.length - top - suite.length;
@@ -79,10 +81,12 @@ export function carteCategorie(cle, r, moi) {
 export function commandant(c) {
   // La note est ce dont on parlera sur Discord : elle va à côté du nom, les chiffres dessous.
   return h('section', { class: 'carte commandant' },
-    h('div', {}, h('p', { class: 'petit doux' }, 'Commander'), h('h2', {}, metier(c.profession), c.nom ?? 'No tag'), h('p', { class: 'doux' }, c.profession ?? '')),
+    h('div', {}, h('p', { class: 'etiquette' }, 'Commander'), h('h2', {}, metier(c.profession), c.nom ?? 'No tag'), h('p', { class: 'doux' }, c.profession ?? '')),
+    // La note dans un cadran, comme le logo : l'arc se remplit jusqu'à la note, à la couleur de son palier.
     h('div', { class: 'note' },
-      h('div', { class: `note-chiffre ${teinte(c.note, PALIERS_NOTE)}` }, note(c.note), h('span', {}, '/20')),
-      h('div', {}, h('p', { class: 'petit doux' }, 'Tag rating, highly subjective'), h('p', { class: 'verdict' }, c.verdict), c.pique && h('p', { class: 'doux' }, c.pique)),
+      h('div', { class: `cadran-note ${teinte(c.note, PALIERS_NOTE)}`, style: `--part:${(100 * c.note) / 20}%` },
+        h('div', { class: 'note-chiffre' }, avecUnite(note(c.note), '/20'))),
+      h('div', {}, h('p', { class: 'etiquette' }, 'Tag rating, highly subjective'), h('p', { class: 'verdict' }, c.verdict), c.pique && h('p', { class: 'doux' }, c.pique)),
     ),
     h('div', { class: 'chiffres' },
       chiffre('Fights', String(c.fights)),
@@ -101,7 +105,7 @@ export function commandants(liste) {
       rangCase(i + 1),
       metier(t.profession),
       h('div', { class: 'qui' }, h('span', { class: 'nom' }, t.nom), h('span', { class: 'petit doux' }, `${t.profession} · ${t.fights} fights · ${duree(t.ms)}`)),
-      h('span', { class: `valeur-ligne ${teinte(t.note, PALIERS_NOTE)}` }, `${note(t.note)}/20`,
+      h('span', { class: `valeur-ligne ${teinte(t.note, PALIERS_NOTE)}` }, avecUnite(note(t.note), '/20'),
         h('small', {}, 'KD ', h('span', { class: teinte(t.kd, PALIERS_KD) }, kd(t.kd))))))));
 }
 
@@ -130,10 +134,10 @@ export function personnel(r, moi) {
   // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
   const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
     h('span', { class: 'petit doux' }, icone(c.cle), c.titre),
-    h('strong', {}, l.valeur ? `${valeur(l.valeur, c.d ?? 0)}${c.unite}` : '—'),
+    h('strong', {}, l.valeur ? avecUnite(valeur(l.valeur, c.d ?? 0), c.unite) : '—'),
     h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}` : 'not your role tonight'));
   return h('section', { class: 'carte personnel' },
-    h('p', { class: 'petit doux' }, 'Your report'),
+    h('p', { class: 'etiquette' }, 'Your report'),
     h('h2', {}, metier(l.profession), l.nom), h('p', { class: 'doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min present`),
     groupes.map((g) => h('div', { class: 'groupe' }, h('h4', {}, g.titre), h('ul', { class: 'places' }, g.places.map(tuile)))));
 }

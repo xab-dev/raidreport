@@ -20,6 +20,8 @@ export const nombre = (x, d = 0) => new Intl.NumberFormat(LANGUE, { maximumFract
 export const court = (x) => new Intl.NumberFormat(LANGUE, { notation: 'compact', maximumFractionDigits: 1 }).format(x);
 // Au-delà de 10 000, les chiffres se lisent en milliers (122.1K) : six chiffres et un /min, l'œil décroche.
 export const valeur = (x, d = 0) => (x >= 1e4 ? court(x) : nombre(x, d));
+// L'unité en petit, à côté du chiffre : l'œil lit le chiffre d'abord.
+export const avecUnite = (texte, unite) => [texte, unite && h('span', { class: 'unite' }, unite.trim())];
 export const pourcent = (x) => new Intl.NumberFormat(LANGUE, { style: 'percent' }).format(x);
 export const duree = (ms) => {
   const min = Math.round(ms / 60000);
