@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- gstatic, apis.google.com, googleapis, firebaseapp : le SDK Firebase de « Share your logs » (web/partage/), chargé au clic -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com https://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- gstatic, apis.google.com, googleapis, firebaseapp, recaptcha : le SDK Firebase et App Check de « Share your logs » (web/partage/), chargé au clic -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com/recaptcha/; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>RaidReport · unofficial GW2 fan site</title>
   <meta name="description" content="A WvW raid night on one page: rankings per minute played, the squad against the enemy, a tag rating.">
   <meta property="og:site_name" content="RaidReport · WvW">

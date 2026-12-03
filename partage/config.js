@@ -7,5 +7,7 @@ export const FIREBASE = {
   projectId: 'raidreport-548c1',
   appId: '1:141735265541:web:5686f3b28c9ce0cb5fa36c',
 };
+// La clé du site Fraud Defense (reCAPTCHA Enterprise) d'App Check : publique, elle aussi.
+export const APP_CHECK = '6LdtfD4uAAAAAOUMDugwyl7R7-QTIr9WGhwTfr9Q';
 // Le SDK se charge de gstatic à la demande (la CSP d'index.html l'autorise) : rien à installer.
 export const VERSION_SDK = '13.4.0';

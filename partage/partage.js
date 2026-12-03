@@ -4,7 +4,7 @@
 import { reduire } from '../calcul/reduire.js';
 import { convertir } from '../dpsreport.js';
 import { $ } from '../vue/dom.js';
-import { FIREBASE, VERSION_SDK } from './config.js';
+import { APP_CHECK, FIREBASE, VERSION_SDK } from './config.js';
 import { preparer } from './preparer.js';
 
 const LOG = /\.(zevtc|evtc|evtc\.zip)$/i;
@@ -19,8 +19,12 @@ let chargement = null;
 // (après une attente réseau, le navigateur la bloquerait), et un joueur déjà connecté ne se reconnecte pas.
 function firebase() {
   chargement ??= (async () => {
-    const [{ initializeApp }, auth, store] = await Promise.all([sdk('app'), sdk('auth'), sdk('firestore')]);
+    const [{ initializeApp }, auth, store, appCheck] = await Promise.all([sdk('app'), sdk('auth'), sdk('firestore'), sdk('app-check')]);
     const app = initializeApp(FIREBASE);
+    // App Check : Firestore n'accepte que les écritures venues de cette page, pas d'un script avec un compte Google.
+    // En local, reCAPTCHA refuse l'attestation : un jeton de débogage, enregistré dans la console (docs/FIREBASE.md).
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    appCheck.initializeAppCheck(app, { provider: new appCheck.ReCaptchaEnterpriseProvider(APP_CHECK), isTokenAutoRefreshEnabled: true });
     const f = { ...auth, ...store, auth: auth.getAuth(app), db: store.getFirestore(app) };
     await f.auth.authStateReady();
     fb = f;

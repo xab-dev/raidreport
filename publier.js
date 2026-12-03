@@ -1,6 +1,7 @@
 // Publier une soirée : le report va dans le dépôt GitHub du site (raids/AAAA-MM-JJ.json + raids/index.json),
 // GitHub Pages le sert ensuite à tous. Seul qui a une clé d'écriture sur ce dépôt peut publier.
 import { pageApercu } from './apercu.js';
+import { SOIREE_MS } from './calcul/rapport.js';
 
 const VERSION = 1;
 const API = 'https://api.github.com';
@@ -92,6 +93,8 @@ function github({ depot, jeton }) {
 
 // → la date publiée. Le report d'abord : un index qui pointerait vers un report absent serait pire.
 export async function publier(r, config) {
+  // Un log d'une autre nuit glissé dans le lot ferait viser sa date, et remplacer la soirée déjà publiée ce jour-là.
+  if (r.commandant.dureeMs > SOIREE_MS) throw new Error('these logs span more than one night, load a single night');
   const gh = github(config);
   const fichier = fichierSoiree(r);
   const chemin = `raids/${fichier.date}.json`;

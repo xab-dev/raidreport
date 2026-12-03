@@ -8,6 +8,7 @@ export const BOONS = {
 };
 
 const MINUTE = 60000;
+export const SOIREE_MS = 12 * 3600e3; // une soirée tient en 12 h (un raid qui passe minuit reste entier)
 
 // Médiane, pas moyenne : un mort qui revient du spawn (jusqu'à 35 000 unités) ne fait pas d'un fight raté une soirée loin du tag.
 export const medianePonderee = (paires) => {

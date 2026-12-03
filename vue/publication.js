@@ -49,7 +49,9 @@ function formulaire(config, redessiner) {
   const garder = h('button', { class: 'bouton principal', type: 'button' }, 'Save');
   const oublier = h('button', { class: 'bouton discret', type: 'button' }, 'Forget the key');
   garder.addEventListener('click', () => {
-    if (!/^[\w.-]+\/[\w.-]+$/.test(depot.value.trim()) || !jeton.value.trim()) return;
+    // Une clé fine-grained seulement : une clé classic ouvre tous les dépôts du compte, privés compris.
+    jeton.setCustomValidity(/^github_pat_\w+$/.test(jeton.value.trim()) ? '' : 'A fine-grained key (github_pat_…), limited to this repository.');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(depot.value.trim()) || !jeton.reportValidity()) return;
     ecrireConfig({ depot: depot.value.trim(), jeton: jeton.value.trim() });
     redessiner();
   });

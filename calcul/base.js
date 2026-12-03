@@ -121,14 +121,19 @@ export function memeFight(a, b) {
 const presence = (f) => f.joueurs.reduce((a, j) => a + j.ms, 0);
 
 // Ajoute une fiche à la base (modifiée en place). Un doublon garde le log qui a vu le plus de présence.
-export function ajouter(base, fiche) {
+// Un fight `partage` (base partagée) peut être forgé : il ne remplace jamais un log, et un log le remplace toujours.
+// La fiche le garde (`partage: true`) ; une fiche sans ce champ est un log.
+export function ajouter(base, fiche, { partage = false } = {}) {
+  if (partage) fiche.partage = true;
   const i = base.fights.findIndex((f) => memeFight(f, fiche));
   if (i < 0) {
     base.fights.push(fiche);
     base.fights.sort((a, b) => a.debut - b.debut);
     return 'ajouté';
   }
-  if (presence(fiche) <= presence(base.fights[i])) return 'doublon';
+  const deja = base.fights[i];
+  const meilleur = partage !== Boolean(deja.partage) ? !partage : presence(fiche) > presence(deja);
+  if (!meilleur) return 'doublon';
   base.fights[i] = fiche;
   return 'remplacé';
 }

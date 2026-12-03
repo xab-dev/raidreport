@@ -1,11 +1,10 @@
 // « Load my logs » : les JSON Elite Insights se lisent ici, les .zevtc passent par dps.report.
 // Rien ne part sans le clic de l'utilisateur ; `montrer(report)` reçoit la soirée lue.
-import { rapport } from './calcul/rapport.js';
+import { rapport, SOIREE_MS } from './calcul/rapport.js';
 import { reduire } from './calcul/reduire.js';
 import { convertir } from './dpsreport.js';
 import { $, etat, h } from './vue/dom.js';
 
-const SOIREE_MS = 12 * 3600e3; // une soirée = les logs des 12 h avant le plus récent (un raid qui passe minuit reste entier)
 const LOG = /\.(zevtc|evtc|evtc\.zip)$/i;
 // Un JSON EI fait jusqu'à ~90 Mo, un .zevtc WvW quelques dizaines ; une grosse soirée, une centaine de fights.
 // Au-delà, ce n'est pas une soirée.
