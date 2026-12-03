@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Privacy · RaidReport</title>
+  <meta name="description" content="What RaidReport keeps, why, for how long, and how to have it deleted.">
+  <meta name="theme-color" content="#a879ff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="foudre/foudre.css">
+  <link rel="stylesheet" href="foudre/socle.css">
+  <link rel="stylesheet" href="raidreport.css">
+</head>
+<body>
+  <main class="page document">
+    <div class="haut">
+      <a class="sur-titre petit doux marque" href="./"><img src="favicon.svg" alt="" width="32" height="32">RaidReport · WvW</a>
+    </div>
+    <header class="tete">
+      <h1>Privacy</h1>
+      <p class="doux">What this site keeps, why, for how long, and how to have it deleted. Last updated 3 December 2026.</p>
+    </header>
+
+    <section class="carte">
+      <h2 class="titre-section">In short</h2>
+      <ul>
+        <li>No cookies, no ads, no analytics, no tracking.</li>
+        <li>A raid report shows the character and account names of the squad, without the 4-digit number, next to their numbers.</li>
+        <li>If you share your logs, we keep the fights to compare players of the same role. Nobody else gets them, and nothing is sold.</li>
+        <li>You can delete what you shared yourself. Anyone named in a report or a shared log can ask us on <a href="https://discord.gg/h2ZfydSTjs" target="_blank" rel="noopener noreferrer">Discord</a> to be removed.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Who runs this site</h2>
+      <p>RaidReport is an unofficial Guild Wars 2 fan site, run for free by <a href="https://github.com/xab-dev" target="_blank" rel="noopener noreferrer">xab-dev</a>, a player of the alliance, who is responsible for the data described here. Contact: open an issue on <a href="https://github.com/xab-dev/raidreport/issues" target="_blank" rel="noopener noreferrer">GitHub</a> (issues are public: say what you want, not who you are, and we’ll reach you privately), or write on our <a href="https://discord.gg/h2ZfydSTjs" target="_blank" rel="noopener noreferrer">Discord</a>.</p>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Reading the site</h2>
+      <p>The site is a set of static pages hosted on GitHub Pages. GitHub may log visitors’ IP addresses for security, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">its own privacy statement</a>; we never see those logs.</p>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Raid reports</h2>
+      <p>After a raid night, the commander publishes a report: for each squad member, their character name, their account name without the 4-digit number, their profession and their numbers for the night (damage, strips, boons, distance to the tag…). These come from the ArcDPS logs of the night. A report is public and linked in our Discord.</p>
+      <p>Don’t want your name in the reports? Tell us on Discord: we take it out of the published reports and leave you out of the next ones.</p>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Load my logs</h2>
+      <p>Your logs are read in your own browser; we receive nothing. <code>.zevtc</code> files are first sent to <a href="https://dps.report" target="_blank" rel="noopener noreferrer">dps.report</a>, a separate service that converts them: each fight gets a public link there, under dps.report’s own rules. Your browser remembers which files it has already converted, so it never sends them twice; that memory stays on your device.</p>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Share your logs</h2>
+      <p>“Share your logs”, in “Record your own logs”, sends fights to a database we use to build the Leak Finder: it compares each player with the others of the same role, so the more squads we have, the fairer the comparison.</p>
+      <ul>
+        <li><strong>Sign-in.</strong> You sign in with Google, through Firebase (a Google service), to keep bots out. Google keeps your account’s email address and name in our sign-in list; we never put them next to your fights. Your browser keeps you signed in.</li>
+        <li><strong>What we keep.</strong> Each fight from after the last balance patch: the numbers of every squad member, with their character and account names without the 4-digit number, so a player’s nights add up. Players outside the squad and enemies have no name. Each fight is stored under an anonymous id of the person who shared it, and the time it was shared.</li>
+        <li><strong>Where.</strong> Google’s servers in the European Union (Firebase, Europe region), then on our own computer for the analysis.</li>
+        <li><strong>Who sees it.</strong> Only us. You can read back what you shared; nobody else can, from the site or elsewhere. Nothing is sold or passed on.</li>
+        <li><strong>How long.</strong> Until the next balance patch: it changes what each role can do, so older fights no longer compare. They are deleted then.</li>
+        <li><strong>Why we may.</strong> You share your own fights by choice. The other squad members are named because a log names them; we keep only what the comparison needs, and anyone can ask to be removed.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2 class="titre-section">Your rights</h2>
+      <ul>
+        <li><strong>Delete what you shared:</strong> “Delete what I shared” in “Share your logs” removes all your fights from the database right away.</li>
+        <li><strong>Named in someone else’s log, or in a report:</strong> ask us on <a href="https://discord.gg/h2ZfydSTjs" target="_blank" rel="noopener noreferrer">Discord</a> or <a href="https://github.com/xab-dev/raidreport/issues" target="_blank" rel="noopener noreferrer">GitHub</a> to see what we hold about you, to correct it, or to remove your name. We answer within a month.</li>
+        <li><strong>Complaint:</strong> you can also contact your data protection authority (in France, the <a href="https://www.cnil.fr/en" target="_blank" rel="noopener noreferrer">CNIL</a>).</li>
+      </ul>
+    </section>
+
+    <footer class="petit doux pied">Unofficial fan site, not affiliated with ArenaNet or NCSOFT. Guild Wars 2 © ArenaNet LLC. <a href="./">Back to RaidReport</a></footer>
+  </main>
+</body>
+</html>

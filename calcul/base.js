@@ -22,6 +22,7 @@ export function migrer(base) {
 
 // Un patch d'équilibrage change ce qu'un rôle peut faire : seuls les fights d'après le dernier comptent.
 // 10 novembre 2026, « Seared Borderlands and Balance » (confirmé par Xavier, 2026-12-03).
+// À chaque nouveau patch, effacer aussi les fights partagés (Firestore) : web/privacy.html le promet.
 export const DERNIER_PATCH = { date: '2026-11-10', nom: 'Seared Borderlands and Balance' };
 const DEPUIS = Date.parse(`${DERNIER_PATCH.date}T00:00:00Z`);
 
