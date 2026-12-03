@@ -124,6 +124,9 @@ dialog.aide ul, dialog.aide ol { padding-left: 1.2em; display: grid; gap: var(--
 dialog.aide code { font-size: .92em; padding: 1px 6px; border: 1px solid var(--bord); border-radius: 4px; background: var(--carte-creux); white-space: nowrap; }
 dialog.aide code.chemin { white-space: normal; overflow-wrap: anywhere; }
 .pied { margin-top: var(--e5); text-align: center; }
+/* Le logo Discord tel que sa charte le donne : forme et couleur d'origine. */
+.discord { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.discord svg { width: 18px; height: 18px; fill: #5865F2; }
 
 /* Le thème : un interrupteur. La nuit, le rond à gauche et la lune ; le jour, le soleil et le rond à droite. */
 .bascule { position: relative; width: 64px; height: 32px; padding: 0; border-radius: 16px; border: 1px solid var(--bord); background: var(--carte-creux); box-shadow: inset 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; }
