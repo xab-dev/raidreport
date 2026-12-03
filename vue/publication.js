@@ -1,13 +1,7 @@
 // La carte « Publish » : mettre le report de ce soir en ligne dans le dépôt du site.
 // Publier demande une clé d'écriture sur ce dépôt : sans elle, personne ne remplit l'historique.
-import { dateSoiree, depotDuSite, ecrireConfig, lireConfig, publier } from '../publier.js';
+import { dateSoiree, depotDuSite, ecrireConfig, lienSoiree, lireConfig, publier } from '../publier.js';
 import { carte, h } from './dom.js';
-
-// Le lien de la soirée : l'adresse du site sur GitHub Pages, même si l'on publie depuis la page locale.
-const lienSoiree = (depot, date) => {
-  const [owner, nom] = depot.split('/');
-  return `https://${owner.toLowerCase()}.github.io/${nom}/?raid=${date}`;
-};
 
 // `redessiner` : la page se réaffiche une fois la clé gardée ou oubliée.
 export function cartePublier(r, index, redessiner) {

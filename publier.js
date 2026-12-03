@@ -1,5 +1,7 @@
 // Publier une soirée : le report va dans le dépôt GitHub du site (raids/AAAA-MM-JJ.json + raids/index.json),
 // GitHub Pages le sert ensuite à tous. Seul qui a une clé d'écriture sur ce dépôt peut publier.
+import { pageApercu } from './apercu.js';
+
 const VERSION = 1;
 const API = 'https://api.github.com';
 const CONFIG = 'raidreport.publication';
@@ -33,6 +35,14 @@ export function depotDuSite(adresse) {
   const depot = u.pathname.split('/')[1];
   return owner && depot ? `${owner}/${depot}` : '';
 }
+
+// L'adresse du site sur GitHub Pages, même si l'on publie depuis la page locale.
+export const adresseSite = (depot) => {
+  const [owner, nom] = depot.split('/');
+  return `https://${owner.toLowerCase()}.github.io/${nom}/`;
+};
+// Le lien à coller dans Discord : la page d'aperçu, qui renvoie au report.
+export const lienSoiree = (depot, date) => `${adresseSite(depot)}raids/${date}.html`;
 
 export const lireConfig = () => {
   try {
@@ -75,7 +85,7 @@ function github({ depot, jeton }) {
     ecrire: (chemin, objet, sha, message) => appel(chemin, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, content: base64(JSON.stringify(objet)), ...(sha && { sha }) }),
+      body: JSON.stringify({ message, content: base64(typeof objet === 'string' ? objet : JSON.stringify(objet)), ...(sha && { sha }) }),
     }),
   };
 }
@@ -86,6 +96,8 @@ export async function publier(r, config) {
   const fichier = fichierSoiree(r);
   const chemin = `raids/${fichier.date}.json`;
   await gh.ecrire(chemin, fichier, await gh.sha(chemin), `Raid of ${fichier.date}`);
+  const apercu = `raids/${fichier.date}.html`;
+  await gh.ecrire(apercu, pageApercu(r, fichier.date, adresseSite(config.depot)), await gh.sha(apercu), `Raid of ${fichier.date}: Discord preview`);
   const index = await gh.lire('raids/index.json');
   await gh.ecrire('raids/index.json', ajouterAIndex(index?.json, r), index?.sha, `Raid of ${fichier.date}: index`);
   return fichier.date;
