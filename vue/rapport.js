@@ -5,7 +5,9 @@ import { DATE } from '../publier.js';
 import { categorie, SECTIONS } from './categories.js';
 import { avecUnite, boutonFenetre, carte, chiffre, duree, h, icone, kd, LANGUE, metier, nombre, note, PALIERS_KD, rangTexte, teinte, valeur } from './dom.js';
 
-const qui = (l) => h('div', { class: 'qui' }, h('span', { class: 'nom' }, l.nom), h('span', { class: 'petit doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min`));
+// `role` : il a changé de rôle dans la soirée, seuls ses fights de ce rôle comptent ici (calcul/rapport.js).
+const minutes = (l) => `${nombre(l.minutes, 1)} min${l.role ? ` as ${l.role}` : ''}`;
+const qui = (l) => h('div', { class: 'qui' }, h('span', { class: 'nom' }, l.nom), h('span', { class: 'petit doux' }, `${l.profession} · ${minutes(l)}`));
 const rangCase = (rang) => h('span', { class: rang === 1 ? 'rang premier' : 'rang' }, String(rang));
 
 function ligne(l, rang, max, moi, { d = 0, unite = '', extra, jauge = true }) {
@@ -130,12 +132,13 @@ export function personnel(r, moi) {
     .map((s) => ({ titre: s.titre, places: s.cles.map(place).filter(Boolean) }))
     .filter((g) => g.places.length);
   if (!groupes.length) return null;
-  const { l } = groupes[0].places[0];
+  // Sa présence entière : une ligne restreinte à un rôle (`role`) n'en compte qu'une partie.
+  const { l } = groupes.flatMap((g) => g.places).find((p) => !p.l.role) ?? groupes[0].places[0];
   // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
   const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
     h('span', { class: 'petit doux' }, icone(c.cle), c.titre),
     h('strong', {}, l.valeur ? avecUnite(valeur(l.valeur, c.d ?? 0), c.unite) : '—'),
-    h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}` : 'not your role tonight'));
+    h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}${l.role ? ` · ${minutes(l)}` : ''}` : 'not your role tonight'));
   return h('section', { class: 'carte personnel' },
     h('p', { class: 'etiquette' }, 'Your report'),
     h('h2', {}, metier(l.profession), l.nom), h('p', { class: 'doux' }, `${l.profession} · ${nombre(l.minutes, 1)} min present`),

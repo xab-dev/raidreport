@@ -1,11 +1,14 @@
 // JSON Elite Insights d'une soirée → le report. Fonction pure, champs décrits dans docs/METHODE.md.
 import { noteCommandant } from './note.js';
+import { rolesDuFight, rolesTenus } from './roles.js';
 
 // `empile` : EI donne des stacks moyens (sinon un % du temps).
 export const BOONS = {
   stab: { id: 1122, empile: true }, resistance: { id: 26980 }, aegis: { id: 743 },
   might: { id: 740, empile: true }, fury: { id: 725 }, superspeed: { id: 5974 },
 };
+// Hors classements : le rôle (roles.js) et le Leak Finder les lisent aussi.
+export const BOONS_SUPPORT = { protection: 717, quickness: 1187, alacrity: 30328 };
 
 const MINUTE = 60000;
 export const SOIREE_MS = 12 * 3600e3; // une soirée tient en 12 h (un raid qui passe minuit reste entier)
@@ -20,6 +23,8 @@ export const medianePonderee = (paires) => {
 export const instant = (std) => Date.parse(std.replace(' ', 'T').replace(' ', ''));
 
 const generation = (p, id) => p.squadBuffs?.find((b) => b.id === id)?.buffData[0].generation ?? 0;
+// EI donne la génération moyenne par autre membre du squad : × autres membres × durée = secondes données.
+const secondesDonnees = (p, id, empile, autres, ms) => (empile ? 1 : 0.01) * generation(p, id) * autres * (ms / 1000);
 
 // Addon healing stats : soin et barrière donnés aux autres joueurs, par cible (index dans players). Sans l'addon, zéro.
 const donne = (parCible, i, champ) => (parCible ?? []).reduce((a, c, k) => a + (k === i ? 0 : c[0][champ]), 0);
@@ -40,14 +45,22 @@ const ajouteFace = (face, p) => {
   }
 };
 
-function nouveauJoueur(p) {
-  return {
-    compte: p.account, nom: p.name, profession: p.profession, ms: 0,
-    downContribution: 0, degats: 0, strips: 0, stripsDown: 0, cleanses: 0, blocks: 0, cc: 0, ccDown: 0, heal: 0, barriere: 0,
-    distances: [], // [distance au tag, ms] par fight
-    boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, 0])),
-  };
+// Ce que fait chaque rôle tenu (roles.js). Un joueur qui a changé de rôle dans la soirée ne compte dans un classement
+// que ses fights du rôle qui le fait (Xavier, 2026-12-03) ; `comme` s'affiche (« 11 min as healer »).
+// Sans fight de ce rôle, ou sans changement, tous ses fights comptent.
+const METIERS = [
+  { comme: 'DPS', roles: ['dps'], champs: ['downContribution', 'strips', 'cc'] },
+  { comme: 'healer', roles: ['heal'], champs: ['heal', 'barriere', 'cleanses'] },
+  { comme: 'support', roles: ['stab', 'support'], champs: Object.keys(BOONS) },
+];
+function sesFights(j, champ) {
+  const m = METIERS.find((x) => x.champs.includes(champ));
+  if (!m) return { parts: j.parts };
+  const dedans = j.parts.filter((x) => m.roles.includes(x.tenu));
+  const ailleurs = j.parts.some((x) => x.tenu && x.tenu !== 'commandant' && !m.roles.includes(x.tenu));
+  return dedans.length && ailleurs ? { parts: dedans, role: m.comme } : { parts: j.parts };
 }
+const somme = (parts, champ) => parts.reduce((a, x) => a + x[champ], 0);
 
 export function rapport(fights) {
   const joueurs = new Map();
@@ -56,7 +69,8 @@ export function rapport(fights) {
   const face = nouvelleFace();
 
   for (const f of fights) {
-    debut = Math.min(debut, instant(f.timeStartStd));
+    const t0 = instant(f.timeStartStd);
+    debut = Math.min(debut, t0);
     fin = Math.max(fin, instant(f.timeEndStd));
     // Côté ennemi : le `killed` du squad compte aussi les PNJ.
     const ennemis = f.targets.filter((t) => t.enemyPlayer && !t.isFake);
@@ -85,38 +99,56 @@ export function rapport(fights) {
       tag.downsEnnemis += fd;
     }
 
-    for (const p of squad) {
+    // Ce que chacun a fait ce fight-là ; son rôle se lit sur tout le groupe (roles.js), le soin y est inconnu sans l'addon.
+    const parts = squad.map((p) => {
       const ms = p.activeTimes[0];
-      const j = joueurs.get(p.account) ?? nouveauJoueur(p);
+      return {
+        debut: t0, profession: p.profession, ms,
+        downContribution: p.statsAll[0].downContribution, degats: p.dpsAll[0].damage,
+        strips: p.support[0].boonStrips, stripsDown: p.support[0].boonStripDownContribution ?? 0,
+        cleanses: p.support[0].condiCleanse, blocks: p.defenses[0].blockedCount,
+        cc: p.statsAll[0].appliedCrowdControl ?? 0, ccDown: p.statsAll[0].appliedCrowdControlDownContribution ?? 0,
+        heal: donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing'),
+        barriere: donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier'),
+        ...Object.fromEntries(Object.entries(BOONS).map(([k, { id, empile }]) => [k, secondesDonnees(p, id, empile, autres, ms)])),
+      };
+    });
+    const addon = squad.some((p) => p.extHealingStats);
+    const entrees = squad.map((p, i) => ({
+      ...parts[i], groupe: p.group, tag: Boolean(p.hasCommanderTag), heal: addon ? parts[i].heal : null,
+      ...Object.fromEntries(Object.entries(BOONS_SUPPORT).map(([k, id]) => [k, secondesDonnees(p, id, false, autres, parts[i].ms)])),
+    }));
+    const roles = rolesDuFight(entrees);
+
+    squad.forEach((p, i) => {
+      const ms = p.activeTimes[0];
+      const j = joueurs.get(p.account) ?? { compte: p.account, ms: 0, distances: [], parts: [] }; // distances : [distance au tag, ms] par fight
       joueurs.set(p.account, j);
       Object.assign(j, { nom: p.name, profession: p.profession });
       j.ms += ms;
-      j.downContribution += p.statsAll[0].downContribution;
-      j.degats += p.dpsAll[0].damage;
-      j.strips += p.support[0].boonStrips;
-      j.stripsDown += p.support[0].boonStripDownContribution ?? 0;
-      j.cleanses += p.support[0].condiCleanse;
-      j.blocks += p.defenses[0].blockedCount;
-      j.cc += p.statsAll[0].appliedCrowdControl ?? 0;
-      j.ccDown += p.statsAll[0].appliedCrowdControlDownContribution ?? 0;
+      j.parts.push({ ...parts[i], role: roles.get(entrees[i]) });
       for (const cible of tag ? [face, tag.squad] : [face]) ajouteFace(cible, p);
-      j.heal += donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing');
-      j.barriere += donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier');
       if (cmd && p !== cmd && ms > 0) {
         j.distances.push([p.statsAll[0].distToCom, ms]);
         tag.distances.push([p.statsAll[0].distToCom, ms]);
       }
-      // EI donne la génération moyenne par autre membre du squad : × autres membres × durée = secondes données.
-      for (const [k, { id, empile }] of Object.entries(BOONS)) {
-        j.boons[k] += (empile ? 1 : 0.01) * generation(p, id) * autres * (ms / 1000);
-      }
-    }
+    });
   }
 
   const liste = [...joueurs.values()].filter((j) => j.ms > 0);
+  for (const j of liste) {
+    j.parts.sort((a, b) => a.debut - b.debut);
+    rolesTenus(j.parts).forEach((r, i) => (j.parts[i].tenu = r));
+  }
   const ligne = (j, valeur, extra = {}) => ({ compte: j.compte, nom: j.nom, profession: j.profession, minutes: j.ms / MINUTE, valeur, ...extra });
   const parMinute = (champ, extra) => liste
-    .map((j) => ligne(j, j[champ] / (j.ms / MINUTE), { total: j[champ], ...extra?.(j) }))
+    .map((j) => {
+      const { parts, role } = sesFights(j, champ);
+      const minutes = somme(parts, 'ms') / MINUTE;
+      const total = somme(parts, champ);
+      return { compte: j.compte, nom: j.nom, profession: role ? parts.at(-1).profession : j.profession, minutes, valeur: total / minutes, total,
+        ...(role && { role }), ...extra?.(parts) };
+    })
     .sort((a, b) => b.valeur - a.valeur);
 
   const bilanTag = ({ distances, ...t }) => {
@@ -145,18 +177,19 @@ export function rapport(fights) {
     commandants,
     distance,
     // Efficacité : la part des dégâts qui a mis quelqu'un à terre.
-    degats: parMinute('downContribution', (j) => ({ degatsTotaux: j.degats, efficacite: j.degats ? j.downContribution / j.degats : null })),
-    strips: parMinute('strips', (j) => ({ stripsDown: j.stripsDown })),
+    degats: parMinute('downContribution', (ps) => {
+      const degatsTotaux = somme(ps, 'degats');
+      return { degatsTotaux, efficacite: degatsTotaux ? somme(ps, 'downContribution') / degatsTotaux : null };
+    }),
+    strips: parMinute('strips', (ps) => ({ stripsDown: somme(ps, 'stripsDown') })),
     cleanses: parMinute('cleanses'),
     blocks: parMinute('blocks'),
-    cc: parMinute('cc', (j) => ({ ccDown: j.ccDown })),
+    cc: parMinute('cc', (ps) => ({ ccDown: somme(ps, 'ccDown') })),
     // Un joueur seul pèse peu face à l'ennemi : ces chiffres se lisent en squad, donnés face à reçus.
     squad: face,
     // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas.
     heal: parMinute('heal').filter((l) => l.total > 0),
     barriere: parMinute('barriere').filter((l) => l.total > 0),
-    boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, liste
-      .map((j) => ligne(j, j.boons[k] / (j.ms / MINUTE)))
-      .sort((a, b) => b.valeur - a.valeur)])),
+    boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, parMinute(k)])),
   };
 }

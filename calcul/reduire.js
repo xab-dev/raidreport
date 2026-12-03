@@ -1,8 +1,8 @@
 // Un JSON Elite Insights (1 à 90 Mo) réduit aux seuls champs que lisent rapport.js et le Leak Finder.
-import { BOONS, instant, rapport } from './rapport.js';
+import { BOONS, BOONS_SUPPORT, instant, rapport } from './rapport.js';
 
-// Le Leak Finder (web/leak/) lit aussi les boons de support et la stab sur soi (être dans la stab, c'est être dans le pack).
-export const BOONS_SUPPORT = { protection: 717, quickness: 1187, alacrity: 30328 };
+// Le Leak Finder (web/leak/) lit aussi la stab sur soi (être dans la stab, c'est être dans le pack).
+export { BOONS_SUPPORT };
 export const STAB = BOONS.stab.id;
 const ids = new Set([...Object.values(BOONS).map((b) => b.id), ...Object.values(BOONS_SUPPORT)]);
 // Les compétences dont le Leak Finder lit l'heure (`rotation` d'EI, en français ou en anglais selon le log : on lit l'id).
