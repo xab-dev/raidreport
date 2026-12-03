@@ -5,7 +5,7 @@
 .tete { display: grid; gap: var(--e2); }
 /* Les titres comme un tableau de score : Bahnschrift resserrée, en capitales. Hors Windows, la police de repli
    n'a pas de version étroite : le titre reste large, rien ne casse. */
-.tete h1, .titre-section { font-stretch: 75%; font-weight: 700; text-transform: uppercase; }
+.tete h1, .banniere h1, .titre-section { font-stretch: 75%; font-weight: 700; text-transform: uppercase; }
 .tete h1 { font-size: 56px; line-height: .95; letter-spacing: .005em; }
 /* « Raid of » s'efface au-dessus de la date : c'est elle qu'on cherche dans Discord. */
 .tete h1 .avant { display: block; margin-bottom: var(--e2); font: 600 var(--t-petit)/1 var(--corps); letter-spacing: .16em; color: var(--doux); }
@@ -14,6 +14,18 @@
 .sur-titre, .etiquette, .chiffre .nom, .groupe h4 { font: 600 var(--t-petit)/1.3 var(--corps); letter-spacing: .08em; text-transform: uppercase; color: var(--doux); }
 .etiquette { margin-bottom: var(--e1); }
 .marque { display: flex; align-items: center; gap: var(--e2); }
+a.marque { text-decoration: none; }
+a.marque:hover { color: var(--texte); }
+/* Les deux vues (page.js) ; avant que le script tranche, ni l'une ni l'autre. */
+body:not([data-vue="accueil"]) .accueil-seul, body:not([data-vue="rapport"]) .rapport-seul { display: none; }
+/* L'accueil : le titre sur la bannière (banniere.jpg), posé en bas à gauche, sur la plaine calme ; le haut garde le fort et l'éclair.
+   L'image est une nuit : le jour aussi, la bannière garde le texte et le voile de la nuit (un halo blanc la délavait). */
+.banniere { --voile: #0b101d; --texte: #eef3fa; color: var(--texte);
+  display: grid; align-content: end; gap: var(--e2); min-height: 300px; padding: var(--e5);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--voile) 65%, transparent), transparent 65%), url("banniere.jpg") 70% 22% / cover, var(--carte-creux); }
+.banniere h1 { font-size: 72px; line-height: .95; }
+.banniere p { max-width: 46ch; margin: 0; font-size: var(--t-sous); }
+.barre > .accueil-seul { margin: 0; flex: 1 1 300px; }
 .haut .menu { margin-left: auto; }
 #rapport { display: grid; gap: var(--e4); }
 /* Les cartes d'une rangée à la même hauteur ; une liste dépliée rend sa hauteur à chacune, sinon ses voisines s'étireraient à vide. */
@@ -194,6 +206,8 @@ h2 .icone.metier { width: 30px; height: 30px; vertical-align: -5px; }
   .recherche .champ { font-size: 16px; }
   /* Le Leak Finder « soon » prenait la moitié du champ. */
   .recherche .bientot { display: none; }
+  .banniere { min-height: 220px; padding: var(--e4) var(--e3); }
+  .banniere h1 { font-size: 52px; }
   .commandant .note { gap: var(--e3); }
   .cadran-note { width: 88px; }
   .note-chiffre { font-size: 34px; }

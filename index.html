@@ -24,11 +24,11 @@
 <body>
   <main class="page">
     <div class="haut">
-      <p class="sur-titre petit doux marque"><img src="favicon.svg" alt="" width="32" height="32">RaidReport · WvW</p>
+      <a class="sur-titre petit doux marque" href="./" title="Home: the latest raids"><img src="favicon.svg" alt="" width="32" height="32">RaidReport · WvW</a>
       <nav class="menu gestes" aria-label="Help">
         <button class="bouton discret" type="button" data-fenetre="site">How it works</button>
         <button class="bouton discret" type="button" data-fenetre="logs">Record your own logs</button>
-        <button id="aller-passes" class="bouton discret" type="button" hidden>Past raids</button>
+        <button id="aller-passes" class="bouton discret rapport-seul" type="button" hidden>Past raids</button>
       </nav>
       <div class="coin gestes">
         <a class="bouton discret discord" href="https://discord.gg/h2ZfydSTjs" target="_blank" rel="noopener noreferrer" title="Feedback, bugs and ideas: join the RaidReport Discord">
@@ -42,12 +42,16 @@
         </button>
       </div>
     </div>
-    <header class="tete">
+    <section class="carte banniere accueil-seul">
+      <h1 class="halo">RaidReport</h1>
+      <p class="halo">A WvW raid night on one page: rankings per minute played, the squad against the enemy, a tag rating.</p>
+    </section>
+    <header class="tete rapport-seul">
       <h1 id="titre">Raid</h1>
       <p id="resume" class="doux"></p>
     </header>
     <div class="barre">
-      <div class="recherche">
+      <div class="recherche rapport-seul">
         <label for="recherche" class="petit doux">Your name, for your own report</label>
         <div class="gestes">
           <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
@@ -55,6 +59,7 @@
         </div>
         <datalist id="pseudos"></datalist>
       </div>
+      <p class="accueil-seul doux">Played tonight? Load your own logs to see the night’s report now.</p>
       <button id="charger" class="bouton principal" type="button">Load my logs</button>
       <input id="fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
     </div>

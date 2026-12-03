@@ -142,15 +142,33 @@ export function personnel(r, moi) {
     groupes.map((g) => h('div', { class: 'groupe' }, h('h4', {}, g.titre), h('ul', { class: 'places' }, g.places.map(tuile)))));
 }
 
-// Les soirées publiées (raids/index.json), la plus récente en haut.
-export function historique(index) {
-  if (!index?.raids?.length) return null;
-  const passes = carte('Past raids', null, h('ul', { class: 'liste raids' }, index.raids.filter((x) => DATE.test(x.date)).map((x) => {
+// Les soirées publiées (raids/index.json), la plus récente en haut ; au-delà des premières, un dépliant.
+// `joueur` (?player=) suit dans les liens : un favori de son report perso ouvre chaque soirée sur lui.
+export function historique(index, { titre = 'Past raids', premiers = 5, joueur = null } = {}) {
+  const raids = (index?.raids ?? []).filter((x) => DATE.test(x.date));
+  if (!raids.length) return null;
+  const suffixe = joueur ? `&player=${encodeURIComponent(joueur)}` : '';
+  const liste = (xs) => h('ul', { class: 'liste raids' }, xs.map((x) => {
     const k = x.morts ? x.kills / x.morts : null;
     return h('li', {},
-      h('a', { href: `?raid=${x.date}` }, new Date(`${x.date}T12:00`).toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
+      h('a', { href: `?raid=${x.date}${suffixe}` }, new Date(`${x.date}T12:00`).toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
       h('span', { class: 'petit doux' }, `${x.commandant ?? 'No tag'} · ${x.fights} fights · KD `, h('span', { class: teinte(k, PALIERS_KD) }, kd(k))));
-  })));
+  }));
+  let corps = liste(raids.slice(0, premiers));
+  if (raids.length > premiers) {
+    const reste = h('div', { class: 'tout', hidden: '' }, liste(raids.slice(premiers)));
+    const libelle = `All raids (${raids.length})`;
+    const bouton = h('button', { class: 'bouton discret deplier', type: 'button', 'aria-expanded': 'false' }, libelle);
+    corps = h('div', {}, corps, reste, bouton);
+    bouton.addEventListener('click', () => {
+      const ouvrir = bouton.getAttribute('aria-expanded') === 'false';
+      bouton.setAttribute('aria-expanded', String(ouvrir));
+      bouton.textContent = ouvrir ? 'Fold' : libelle;
+      if (window.Foudre) Foudre.deplier(corps, reste, ouvrir);
+      else reste.hidden = !ouvrir;
+    });
+  }
+  const passes = carte(titre, null, corps);
   passes.id = 'passes';
   return passes;
 }

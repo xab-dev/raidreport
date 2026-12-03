@@ -13,7 +13,11 @@ let moi = null;      // le compte cherché dans la barre de recherche
 let tesLogs = false; // le report vient de logs chargés ici (et non d'une soirée publiée) : il peut se publier
 let index = null;    // les soirées publiées (raids/index.json)
 
+// Deux vues sur une page : l'accueil (sans ?raid=) et un report ; raidreport.css montre `.accueil-seul` ou `.rapport-seul`.
+const vue = (nom) => { document.body.dataset.vue = nom; };
+
 function afficher() {
+  vue('rapport');
   const date = new Date(r.debut);
   $('titre').replaceChildren(h('span', { class: 'avant' }, 'Raid of '), date.toLocaleDateString(LANGUE, { weekday: 'long', day: 'numeric', month: 'long' }));
   $('resume').replaceChildren(h('strong', {}, String(r.degats.length)), ' players in the squad · started ',
@@ -29,7 +33,7 @@ function afficher() {
       h('div', { class: `grille ${s.classe ?? ''}` }, s.cles.map((cle) => carteCategorie(cle, r, moi))),
     ]),
     tesLogs && cartePublier(r, index, afficher),
-    historique(index),
+    historique(index, { joueur: moi }),
   ].flat(2).filter(Boolean));
 }
 
@@ -87,27 +91,25 @@ const lireJson = async (chemin) => {
 const soireeLisible = (f) => f?.version === 1 && Array.isArray(f.rapport?.degats) ? { squad: { cc: f.rapport.ccSquad }, ...f.rapport } : null;
 
 // `?raid=AAAA-MM-JJ` : la soirée publiée, en lecture seule (le lien collé dans Discord).
-// Sans lui : la dernière soirée publiée, et « Load my logs » pour celle de ce soir.
+// Sans lui : l'accueil, les dernières soirées et « Load my logs » pour celle de ce soir.
 const params = new URLSearchParams(location.search);
 const raid = params.get('raid');
+const joueur = params.get('player');
+vue(raid === null ? 'accueil' : 'rapport');
 index = await lireJson('raids/index.json');
 $('aller-passes').hidden = !index?.raids?.length;
 if (raid !== null) {
   $('charger').hidden = true;
   r = DATE.test(raid) ? soireeLisible(await lireJson(`raids/${raid}.json`)) : null;
   if (!r) etat('This raid is not online yet. GitHub takes about a minute after publishing: reload in a moment.', 'attention');
-} else {
-  // La plus récente qui se lit : juste après une publication, GitHub Pages peut servir l'index avant le report.
-  for (const x of (index?.raids ?? []).filter((x) => DATE.test(x.date)).slice(0, 3)) {
-    r = soireeLisible(await lireJson(`raids/${x.date}.json`));
-    if (r) break;
-  }
-  if (!r) etat('No raid published yet. Load your logs to see tonight’s report.');
 }
 if (r) afficher();
-else $('rapport').replaceChildren(...[historique(index)].filter(Boolean));
+else if (raid === null && !tesLogs) {
+  const passes = historique(index, { titre: 'Latest raids', joueur });
+  if (passes) $('rapport').replaceChildren(passes);
+  else etat('No raid published yet. Load your logs to see tonight’s report.');
+}
 // `?player=Name` ouvre directement un report perso.
-const joueur = params.get('player');
 if (joueur && r) {
   $('recherche').value = joueur;
   $('recherche').dispatchEvent(new Event('input'));

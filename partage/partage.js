@@ -22,7 +22,7 @@ function firebase() {
     const [{ initializeApp }, auth, store, appCheck] = await Promise.all([sdk('app'), sdk('auth'), sdk('firestore'), sdk('app-check')]);
     const app = initializeApp(FIREBASE);
     // App Check : Firestore n'accepte que les écritures venues de cette page, pas d'un script avec un compte Google.
-    // En local, reCAPTCHA refuse l'attestation : un jeton de débogage, enregistré dans la console (docs/FIREBASE.md).
+    // En local, un jeton de débogage, enregistré dans la console (docs/FIREBASE.md).
     if (['localhost', '127.0.0.1'].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     appCheck.initializeAppCheck(app, { provider: new appCheck.ReCaptchaEnterpriseProvider(APP_CHECK), isTokenAutoRefreshEnabled: true });
     const f = { ...auth, ...store, auth: auth.getAuth(app), db: store.getFirestore(app) };
