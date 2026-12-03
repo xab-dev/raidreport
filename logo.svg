@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cadran" gradientUnits="userSpaceOnUse" x1="13" y1="51" x2="51" y2="13"><stop offset="0" stop-color="#7fe0a6"/><stop offset="1" stop-color="#a879ff"/></linearGradient>
+    <linearGradient id="echo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0a6"/><stop offset="1" stop-color="#a879ff"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="#0a0d14" stroke="#414e69" stroke-width="2"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#1e2540" stroke-width="6"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="url(#cadran)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 32 32)"/>
+  <g transform="translate(32 32) scale(.66) translate(-32 -32)" fill="none" stroke-width="5.5">
+    <path d="M29 43V19H36A6 6 0 0 1 36 31H29M35 31L42 43" stroke="url(#echo)"/>
+    <path d="M22 47V23H29A6 6 0 0 1 29 35H22M28 35L35 47" stroke="#0a0d14" stroke-width="9"/>
+    <path d="M22 47V23H29A6 6 0 0 1 29 35H22M28 35L35 47" stroke="#eef3fa"/>
+  </g>
+</svg>

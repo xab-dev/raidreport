@@ -4,6 +4,7 @@
 .haut { display: flex; justify-content: space-between; align-items: center; gap: var(--e2) var(--e4); flex-wrap: wrap; margin-bottom: calc(-1 * var(--e2)); }
 .tete { display: grid; gap: var(--e1); }
 .sur-titre { letter-spacing: .08em; text-transform: uppercase; }
+.marque { display: flex; align-items: center; gap: var(--e2); }
 #rapport { display: grid; gap: var(--e4); }
 /* Les cartes d'une rangée à la même hauteur ; une liste dépliée rend sa hauteur à chacune, sinon ses voisines s'étireraient à vide. */
 .grille { display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
