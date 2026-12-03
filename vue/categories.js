@@ -1,22 +1,28 @@
 // Les classements, dans l'ordre de la page ; la recherche les reprend tous.
-import { chiffre, court, h, nombre, pourcent } from './dom.js';
+import { chiffre, court, h, nombre, PALIERS_RATIO, pourcent, teinte } from './dom.js';
 
-// Un joueur seul fait peu de CC ; ce que dit le chiffre, c'est le squad face à l'ennemi.
-const ccSquad = ({ donnes, recus }) => h('div', { class: 'cc-squad' },
-  chiffre('Squad CC given', nombre(donnes), recus ? `${nombre(donnes / recus, 2)} per CC taken` : null),
-  chiffre('Squad CC taken', nombre(recus)));
+// Un joueur seul pèse peu ; ce que dit le chiffre, c'est le squad face à l'ennemi. Les soirées d'avant le 3 décembre n'ont que le CC.
+const squad = (cle, donne, recu, ecrit = nombre) => (r) => {
+  const s = r.squad?.[cle];
+  return s && h('div', { class: 'squad-face' },
+    chiffre(donne, ecrit(s.donnes), s.recus ? ['ratio ', h('span', { class: teinte(s.donnes / s.recus, PALIERS_RATIO) }, nombre(s.donnes / s.recus, 2))] : null),
+    chiffre(recu, ecrit(s.recus)));
+};
 
 export const CATEGORIES = [
   { cle: 'distance', titre: 'Distance to tag', lignes: (r) => r.distance, unite: '', jauge: false },
   { cle: 'degats', titre: 'Down contribution', lignes: (r) => r.degats, unite: '/min', sous: 'Damage that put an enemy down, per minute present. The % is the share of all damage that did.',
-    extra: (l) => `${l.efficacite === null ? '—' : pourcent(l.efficacite)} · ${court(l.degatsTotaux)} total damage` },
-  { cle: 'strips', titre: 'Strips', lignes: (r) => r.strips, d: 1, unite: '/min', sous: 'Boons removed or corrupted, per minute present.' },
+    extra: (l) => `${l.efficacite === null ? '—' : pourcent(l.efficacite)} · ${court(l.degatsTotaux)} total damage`,
+    entete: squad('degats', 'Squad damage dealt', 'Squad damage taken', court) },
+  { cle: 'strips', titre: 'Strips', lignes: (r) => r.strips, d: 1, unite: '/min', sous: 'Boons removed or corrupted, per minute present.',
+    entete: squad('strips', 'Squad strips', 'Strips taken') },
   { cle: 'cc', titre: 'Crowd control', lignes: (r) => r.cc, d: 1, unite: '/min', sous: 'Stuns, knockdowns, pushes, pulls… all CC together, per minute present.',
-    extra: (l) => `${nombre(l.ccDown)} led to a down`, entete: (r) => ccSquad(r.ccSquad) },
+    extra: (l) => `${nombre(l.ccDown)} led to a down`, entete: squad('cc', 'Squad CC given', 'Squad CC taken') },
   { cle: 'stab', titre: 'Stability', lignes: (r) => r.boons.stab, unite: ' s/min', sous: 'Seconds of stability given to the squad per minute (one stack for one second = 1).' },
   { cle: 'resistance', titre: 'Resistance', lignes: (r) => r.boons.resistance, unite: ' s/min', sous: 'Seconds of resistance given to the squad per minute.' },
   { cle: 'aegis', titre: 'Aegis', lignes: (r) => r.boons.aegis, unite: ' s/min', sous: 'Seconds of aegis given to the squad per minute.' },
-  { cle: 'blocks', titre: 'Blocks', lignes: (r) => r.blocks, d: 1, unite: '/min', sous: 'Hits blocked per minute present.' },
+  { cle: 'blocks', titre: 'Blocks', lignes: (r) => r.blocks, d: 1, unite: '/min', sous: 'Hits blocked per minute present.',
+    entete: squad('blocks', 'Enemy hits we blocked', 'Our hits they blocked') },
   { cle: 'might', titre: 'Might', lignes: (r) => r.boons.might, unite: ' s/min', sous: 'Seconds of might given to the squad per minute (one stack for one second = 1).' },
   { cle: 'fury', titre: 'Fury', lignes: (r) => r.boons.fury, unite: ' s/min', sous: 'Seconds of fury given to the squad per minute.' },
   { cle: 'superspeed', titre: 'Superspeed', lignes: (r) => r.boons.superspeed, unite: ' s/min', sous: 'Seconds of superspeed given to the squad per minute.' },

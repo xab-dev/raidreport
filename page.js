@@ -69,7 +69,8 @@ const lireJson = async (chemin) => {
     return null;
   }
 };
-const soireeLisible = (f) => f?.version === 1 && Array.isArray(f.rapport?.degats) ? f.rapport : null;
+// Une soirée publiée avant le 3 décembre n'a que le CC du squad.
+const soireeLisible = (f) => f?.version === 1 && Array.isArray(f.rapport?.degats) ? { squad: { cc: f.rapport.ccSquad }, ...f.rapport } : null;
 
 // `?raid=AAAA-MM-JJ` : la soirée publiée, en lecture seule (le lien collé dans Discord).
 // Sans lui : la dernière soirée publiée, et « Load my logs » pour celle de ce soir.

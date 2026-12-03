@@ -23,6 +23,22 @@ const generation = (p, id) => p.squadBuffs?.find((b) => b.id === id)?.buffData[0
 // Addon healing stats : soin et barrière donnés aux autres joueurs, par cible (index dans players). Sans l'addon, zéro.
 const donne = (parCible, i, champ) => (parCible ?? []).reduce((a, c, k) => a + (k === i ? 0 : c[0][champ]), 0);
 
+// Le squad face à l'ennemi, donné / reçu ; blocks : les coups ennemis qu'on bloque face aux nôtres qu'ils bloquent.
+const FACE = {
+  degats: (p) => [p.dpsAll[0].damage, p.defenses[0].damageTaken],
+  strips: (p) => [p.support[0].boonStrips, p.defenses[0].boonStrips],
+  cc: (p) => [p.statsAll[0].appliedCrowdControl, p.defenses[0].receivedCrowdControl],
+  blocks: (p) => [p.defenses[0].blockedCount, p.statsAll[0].blocked],
+};
+const nouvelleFace = () => Object.fromEntries(Object.keys(FACE).map((k) => [k, { donnes: 0, recus: 0 }]));
+const ajouteFace = (face, p) => {
+  for (const [k, lire] of Object.entries(FACE)) {
+    const [donne, recu] = lire(p);
+    face[k].donnes += donne ?? 0;
+    face[k].recus += recu ?? 0;
+  }
+};
+
 function nouveauJoueur(p) {
   return {
     compte: p.account, nom: p.name, profession: p.profession, ms: 0,
@@ -35,7 +51,8 @@ function nouveauJoueur(p) {
 export function rapport(fights) {
   const joueurs = new Map();
   const parCommandant = new Map(); // compte → ses fights à lui (un tag peut changer de main dans la soirée)
-  let debut = Infinity, fin = -Infinity, morts = 0, downsEnnemis = 0, kills = 0, ccRecus = 0;
+  let debut = Infinity, fin = -Infinity, morts = 0, downs = 0, downsEnnemis = 0, kills = 0;
+  const face = nouvelleFace();
 
   for (const f of fights) {
     debut = Math.min(debut, instant(f.timeStartStd));
@@ -51,16 +68,19 @@ export function rapport(fights) {
     const autres = squad.length - 1;
     const cmd = squad.find((p) => p.hasCommanderTag);
     const fm = squad.reduce((a, p) => a + p.defenses[0].deadCount, 0);
+    const fdn = squad.reduce((a, p) => a + p.defenses[0].downCount, 0);
     morts += fm;
+    downs += fdn;
     let tag = null;
     if (cmd) {
-      tag = parCommandant.get(cmd.account) ?? { compte: cmd.account, fights: 0, ms: 0, kills: 0, morts: 0, downsEnnemis: 0, distances: [] };
+      tag = parCommandant.get(cmd.account) ?? { compte: cmd.account, fights: 0, ms: 0, kills: 0, morts: 0, downs: 0, downsEnnemis: 0, distances: [], squad: nouvelleFace() };
       parCommandant.set(cmd.account, tag);
       Object.assign(tag, { nom: cmd.name, profession: cmd.profession });
       tag.fights++;
       tag.ms += f.durationMS;
       tag.kills += fk;
       tag.morts += fm;
+      tag.downs += fdn;
       tag.downsEnnemis += fd;
     }
 
@@ -77,7 +97,7 @@ export function rapport(fights) {
       j.blocks += p.defenses[0].blockedCount;
       j.cc += p.statsAll[0].appliedCrowdControl ?? 0;
       j.ccDown += p.statsAll[0].appliedCrowdControlDownContribution ?? 0;
-      ccRecus += p.defenses[0].receivedCrowdControl ?? 0;
+      for (const cible of tag ? [face, tag.squad] : [face]) ajouteFace(cible, p);
       j.heal += donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing');
       j.barriere += donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier');
       if (cmd && p !== cmd && ms > 0) {
@@ -118,7 +138,7 @@ export function rapport(fights) {
       fights: fights.length, dureeMs: fin - debut,
       kills, morts, kd: morts ? kills / morts : null,
       downsNonAcheves: Math.max(0, downsEnnemis - kills),
-      ...noteCommandant({ kills, morts, downsEnnemis, distanceMediane }),
+      ...noteCommandant({ kills, morts, downs, downsEnnemis, distanceMediane, squad: face }),
     },
     commandants,
     distance,
@@ -128,8 +148,8 @@ export function rapport(fights) {
     cleanses: parMinute('cleanses'),
     blocks: parMinute('blocks'),
     cc: parMinute('cc', (j) => ({ ccDown: j.ccDown })),
-    // Le CC se lit d'abord en squad : donnés face à reçus.
-    ccSquad: { donnes: liste.reduce((a, j) => a + j.cc, 0), recus: ccRecus },
+    // Un joueur seul pèse peu face à l'ennemi : ces chiffres se lisent en squad, donnés face à reçus.
+    squad: face,
     // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas.
     heal: parMinute('heal').filter((l) => l.total > 0),
     barriere: parMinute('barriere').filter((l) => l.total > 0),

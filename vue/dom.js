@@ -44,6 +44,8 @@ export function metier(profession) {
 // Les couleurs vont aux chiffres, jamais aux pseudos : on ne cible personne.
 // KD : sous 1, le squad meurt plus qu'il ne tue ; dès 2, la soirée roule.
 export const PALIERS_KD = [1, 2];
+// Donnés face à reçus : sous 1, l'ennemi nous en met plus ; dès 1,5, on domine nettement.
+export const PALIERS_RATIO = [1, 1.5];
 export const teinte = (x, [bas, haut]) => (x === null ? '' : x < bas ? 'teinte-alerte' : x < haut ? 'teinte-attention' : 'teinte-ok');
 
 export const carte = (titre, sous, ...corps) => h('article', { class: 'carte' }, h('h3', {}, ...[titre].flat()), sous && h('p', { class: 'sous' }, sous), ...corps);

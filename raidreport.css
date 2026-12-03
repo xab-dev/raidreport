@@ -20,6 +20,9 @@
 .grille:has([aria-expanded="true"]) { align-items: start; }
 /* Quatre cartes : deux par rangée plutôt que trois et une seule. */
 .grille.paire { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+/* La mention de l'addon au bas de la carte : alignée entre Healing et Barrier, bouton « See the whole squad » ou non. */
+.carte:has(> .mention-addon) { display: flex; flex-direction: column; }
+.mention-addon { margin-top: auto; padding-top: var(--e3); }
 /* Un titre de section : l'arête du logo en trait vertical, et un filet qui court vers le bord en s'éteignant. */
 .titre-section { margin-top: var(--e4); display: flex; align-items: center; gap: var(--e3); font-size: 30px; line-height: 1; letter-spacing: .02em; }
 .titre-section::before { content: ""; width: 4px; height: .8em; border-radius: 1px; background: linear-gradient(var(--aurore), var(--violet)); }
@@ -41,6 +44,7 @@ a:hover, .lien:hover { text-decoration-thickness: 2px; }
 .sous { color: var(--doux); font-size: var(--t-petit); margin: calc(-1 * var(--e2)) 0 var(--e3); }
 /* Le pack prend toute la largeur : deux colonnes plutôt que des lignes étirées.
    Lu ligne par ligne, pour que le dépliant continue le top au lieu de repartir en haut à gauche. */
+.pack .sous { max-width: none; } /* une phrase courte : les 72ch de Foudre la coupaient au milieu de la carte */
 .pack ul.classement { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e5); }
 @media (min-width: 641px) { .pack ul.classement:not(.compact) > li:nth-child(2) { border-top: 0; } }
 @media (max-width: 640px) { .pack ul.classement { grid-template-columns: 1fr; } }
@@ -109,7 +113,7 @@ div:has(> .tout:not([hidden])) .hors-top { display: none; }
 .reglages { display: grid; gap: var(--e3); margin-top: var(--e4); max-width: 60ch; }
 .reglages label { display: grid; gap: var(--e1); }
 ul.raids > li { flex-wrap: wrap; }
-.cc-squad { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }
+.squad-face { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }
 
 /* Les chiffres en couleur (KD, note) ; jamais les pseudos. */
 .teinte-ok { color: var(--etat-ok); }

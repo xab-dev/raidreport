@@ -75,7 +75,7 @@ export function carteCategorie(cle, r, moi) {
   const c = categorie(cle);
   // L'addon ne compte que chez qui l'a : sans le dire, un healer croirait qu'il ne soigne rien.
   return carte([icone(c.cle), c.titre], c.sous, c.entete?.(r), classement(c.lignes(r), moi, c),
-    c.addon && h('p', { class: 'petit doux' }, "Not in this ranking? You probably don't have the arcdps healing stats addon. ", boutonFenetre('logs', 'How to install it')));
+    c.addon && h('p', { class: 'petit doux mention-addon' }, "Not in this ranking? You probably don't have the arcdps healing stats addon. ", boutonFenetre('logs', 'How to install it')));
 }
 
 export function commandant(c) {
