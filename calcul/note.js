@@ -7,8 +7,8 @@ const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const kd = ({ kills, morts }) => (morts ? clamp(4 * Math.log2(Math.max(kills, 0.5) / morts), -5, 5) : kills ? 5 : 0);
 // Finition : 70 % des ennemis à terre achevés, c'est la norme d'un raid correct ; ±3 au plus.
 const finition = ({ kills, downsEnnemis }) => (downsEnnemis ? clamp((kills / downsEnnemis - 0.7) * 10, -3, 3) : 0);
-// Pack : 1200 de distance moyenne au tag = neutre (une portée longue) ; 600 = +2, 2400 = −2 ; ±3 au plus.
-const pack = ({ distanceMoyenne }) => (distanceMoyenne ? clamp(2 * Math.log2(1200 / distanceMoyenne), -3, 3) : 0);
+// Pack : la moitié du squad à moins de 400 du tag = neutre (la portée de la plupart des soutiens) ; 200 = +2, 800 = −2 ; ±3 au plus.
+const pack = ({ distanceMediane }) => (distanceMediane ? clamp(2 * Math.log2(400 / distanceMediane), -3, 3) : 0);
 
 // La couleur de la note suit les verdicts : rouge sous « Decent », vert dès « Solid ».
 export const PALIERS_NOTE = [9, 13];

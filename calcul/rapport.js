@@ -9,6 +9,12 @@ export const BOONS = {
 
 const MINUTE = 60000;
 
+// Médiane, pas moyenne : un mort qui revient du spawn (jusqu'à 35 000 unités) ne fait pas d'un fight raté une soirée loin du tag.
+const medianePonderee = (paires) => {
+  let reste = paires.reduce((a, [, poids]) => a + poids, 0) / 2;
+  return [...paires].sort((a, b) => a[0] - b[0]).find(([, poids]) => (reste -= poids) <= 0)?.[0] ?? null;
+};
+
 // "2026-12-02 17:04:14 +01:00" → ms
 export const instant = (std) => Date.parse(std.replace(' ', 'T').replace(' ', ''));
 
@@ -21,7 +27,7 @@ function nouveauJoueur(p) {
   return {
     compte: p.account, nom: p.name, profession: p.profession, ms: 0,
     downContribution: 0, degats: 0, strips: 0, cleanses: 0, blocks: 0, cc: 0, ccDown: 0, heal: 0, barriere: 0,
-    distancePonderee: 0, msDistance: 0,
+    distances: [], // [distance au tag, ms] par fight
     boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, 0])),
   };
 }
@@ -48,7 +54,7 @@ export function rapport(fights) {
     morts += fm;
     let tag = null;
     if (cmd) {
-      tag = parCommandant.get(cmd.account) ?? { compte: cmd.account, fights: 0, ms: 0, kills: 0, morts: 0, downsEnnemis: 0, distancePonderee: 0, msDistance: 0 };
+      tag = parCommandant.get(cmd.account) ?? { compte: cmd.account, fights: 0, ms: 0, kills: 0, morts: 0, downsEnnemis: 0, distances: [] };
       parCommandant.set(cmd.account, tag);
       Object.assign(tag, { nom: cmd.name, profession: cmd.profession });
       tag.fights++;
@@ -74,11 +80,9 @@ export function rapport(fights) {
       ccRecus += p.defenses[0].receivedCrowdControl ?? 0;
       j.heal += donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing');
       j.barriere += donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier');
-      if (cmd && p !== cmd) {
-        j.distancePonderee += p.statsAll[0].distToCom * ms;
-        j.msDistance += ms;
-        tag.distancePonderee += p.statsAll[0].distToCom * ms;
-        tag.msDistance += ms;
+      if (cmd && p !== cmd && ms > 0) {
+        j.distances.push([p.statsAll[0].distToCom, ms]);
+        tag.distances.push([p.statsAll[0].distToCom, ms]);
       }
       // EI donne la génération moyenne par autre membre du squad : × autres membres × durée = secondes données.
       for (const [k, { id, empile }] of Object.entries(BOONS)) {
@@ -93,21 +97,19 @@ export function rapport(fights) {
     .map((j) => ligne(j, j[champ] / (j.ms / MINUTE), { total: j[champ], ...extra?.(j) }))
     .sort((a, b) => b.valeur - a.valeur);
 
-  const bilanTag = (t) => {
-    const distanceMoyenne = t.msDistance ? t.distancePonderee / t.msDistance : null;
-    return { kd: t.morts ? t.kills / t.morts : null, distanceMoyenne, ...noteCommandant({ ...t, distanceMoyenne }) };
+  const bilanTag = ({ distances, ...t }) => {
+    const distanceMediane = medianePonderee(distances);
+    return { ...t, kd: t.morts ? t.kills / t.morts : null, distanceMediane, ...noteCommandant({ ...t, distanceMediane }) };
   };
   // Le commandant de la soirée : celui qui a tenu le tag le plus longtemps. Les autres se classent à la note.
   const c = [...parCommandant.values()].sort((a, b) => b.ms - a.ms)[0];
   const commandants = [...parCommandant.values()]
-    .map((t) => ({ ...t, ...bilanTag(t) }))
+    .map(bilanTag)
     .sort((a, b) => b.note - a.note || b.ms - a.ms);
-  const distance = liste.filter((j) => j.msDistance > 0)
-    .map((j) => ligne(j, j.distancePonderee / j.msDistance))
+  const distance = liste.filter((j) => j.distances.length)
+    .map((j) => ligne(j, medianePonderee(j.distances)))
     .sort((a, b) => a.valeur - b.valeur);
-
-  const sommeMs = liste.reduce((a, j) => a + j.msDistance, 0);
-  const distanceMoyenne = sommeMs ? liste.reduce((a, j) => a + j.distancePonderee, 0) / sommeMs : null;
+  const distanceMediane = medianePonderee(liste.flatMap((j) => j.distances));
 
   return {
     debut,
@@ -116,7 +118,7 @@ export function rapport(fights) {
       fights: fights.length, dureeMs: fin - debut,
       kills, morts, kd: morts ? kills / morts : null,
       downsNonAcheves: Math.max(0, downsEnnemis - kills),
-      ...noteCommandant({ kills, morts, downsEnnemis, distanceMoyenne }),
+      ...noteCommandant({ kills, morts, downsEnnemis, distanceMediane }),
     },
     commandants,
     distance,

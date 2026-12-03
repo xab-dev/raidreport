@@ -107,7 +107,7 @@ export function commandants(liste) {
 
 export function pack(r, moi) {
   // Les plus éloignés ne disent rien : ce sont les absents restés au spawn.
-  const c = carte([icone('distance'), 'The pack'], 'Average distance to the tag, in game units. The commander is left out.',
+  const c = carte([icone('distance'), 'The pack'], 'Usual distance to the tag, in game units: a run back from spawn doesn\'t count. The commander is left out.',
     classement(r.distance, moi, { jauge: false, top: 6, plancher: false }));
   c.classList.add('pack');
   return c;
