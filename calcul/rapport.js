@@ -176,11 +176,7 @@ export function rapport(fights) {
     },
     commandants,
     distance,
-    // Efficacité : la part des dégâts qui a mis quelqu'un à terre.
-    degats: parMinute('downContribution', (ps) => {
-      const degatsTotaux = somme(ps, 'degats');
-      return { degatsTotaux, efficacite: degatsTotaux ? somme(ps, 'downContribution') / degatsTotaux : null };
-    }),
+    degats: parMinute('downContribution', (ps) => ({ degatsTotaux: somme(ps, 'degats') })),
     strips: parMinute('strips', (ps) => ({ stripsDown: somme(ps, 'stripsDown') })),
     cleanses: parMinute('cleanses'),
     blocks: parMinute('blocks'),

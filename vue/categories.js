@@ -1,5 +1,5 @@
 // Les classements, dans l'ordre de la page ; la recherche les reprend tous.
-import { chiffre, court, h, nombre, PALIERS_RATIO, pourcent, teinte } from './dom.js';
+import { chiffre, court, h, nombre, PALIERS_RATIO, teinte } from './dom.js';
 
 // Un joueur seul pèse peu ; ce que dit le chiffre, c'est le squad face à l'ennemi. Les soirées d'avant le 3 décembre n'ont que le CC.
 const squad = (cle, donne, recu, ecrit = nombre) => (r) => {
@@ -11,8 +11,8 @@ const squad = (cle, donne, recu, ecrit = nombre) => (r) => {
 
 export const CATEGORIES = [
   { cle: 'distance', titre: 'Distance to tag', lignes: (r) => r.distance, unite: '', jauge: false },
-  { cle: 'degats', titre: 'Down contribution', lignes: (r) => r.degats, unite: '/min', sous: 'Damage that put an enemy down, per minute present. The % is the share of all damage that did.',
-    extra: (l) => `${l.efficacite === null ? '—' : pourcent(l.efficacite)} · ${court(l.degatsTotaux)} total damage`,
+  { cle: 'degats', titre: 'Down contribution', lignes: (r) => r.degats, unite: '/min', sous: 'Damage that put an enemy down, per minute present.',
+    extra: (l) => `${court(l.degatsTotaux)} total damage`,
     entete: squad('degats', 'Squad damage dealt', 'Squad damage taken', court) },
   { cle: 'strips', titre: 'Strips', lignes: (r) => r.strips, d: 1, unite: '/min', sous: 'Boons removed or corrupted, per minute present.',
     // Une soirée publiée avant le 3 décembre n'a pas les strips suivis d'un down.
