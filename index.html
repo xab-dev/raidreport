@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- gstatic, apis.google.com, googleapis, firebaseapp : le SDK Firebase de « Share your logs » (web/partage/), chargé au clic -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com https://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>RaidReport · unofficial GW2 fan site</title>
   <meta name="description" content="A WvW raid night on one page: rankings per minute played, the squad against the enemy, a tag rating.">
   <meta property="og:site_name" content="RaidReport · WvW">
@@ -50,7 +51,7 @@
         <label for="recherche" class="petit doux">Your name, for your own report</label>
         <div class="gestes">
           <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
-          <button class="bouton discret bientot" type="button" disabled title="Tips to improve, from your own numbers. Coming in the next version.">Leak Finder <span class="pastille">soon</span></button>
+          <button id="leak" class="bouton discret bientot" type="button" disabled title="Tips to improve, from your own numbers. Coming in the next version.">Leak Finder <span class="pastille">soon</span></button>
         </div>
         <datalist id="pseudos"></datalist>
       </div>
@@ -85,6 +86,17 @@
       <li><strong>Healing and barrier.</strong> Add the healing stats addon: download <code>arcdps_healing_stats.dll</code> from <a href="https://github.com/Krappa322/arcdps_healing_stats/releases" target="_blank" rel="noopener noreferrer">its GitHub page</a>, put it next to <code>d3d11.dll</code>, and check that its EVTC logging is on in its options. It only counts in the logs of the player who has it.</li>
       <li><strong>Your own report.</strong> On this site, "Load my logs" and pick the <code>arcdps.cbtlogs</code> folder: the page takes the latest night. Converting the logs uploads each fight to dps.report, where it gets a public link.</li>
     </ol>
+    <section id="partage" class="partage" hidden>
+      <h4>Share your logs</h4>
+      <p>Help us build the Leak Finder: fights from many squads make fairer targets for every role. Sign in with Google (it keeps bots out), then pick your logs from after the last balance patch (10 November 2026).</p>
+      <p class="petit doux">What we keep: each fight’s numbers for every squad member, with character and account names without the 4-digit number, so a player’s nights add up. Nobody outside the squad. Your fights are stored under an anonymous id; your Google address stays in our sign-in list only. <code>.zevtc</code> files are converted on dps.report first, where each fight gets a public link. Delete everything you shared from here; anyone named in a log can ask us on Discord.</p>
+      <div class="gestes">
+        <button id="partage-charger" class="bouton" type="button">Sign in with Google</button>
+        <button id="partage-effacer" class="lien" type="button" hidden>Delete what I shared</button>
+      </div>
+      <p id="partage-etat" class="petit doux" aria-live="polite"></p>
+      <input id="partage-fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
+    </section>
     <button class="bouton principal fermer" type="button">Close</button>
   </dialog>
 </body>

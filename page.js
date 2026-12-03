@@ -1,6 +1,7 @@
 // La page : l'état, l'affichage d'ensemble, la recherche, le menu et le démarrage.
 // Les morceaux sont dans vue/ (affichage) et chargement.js (« Load my logs »).
 import { brancherChargement } from './chargement.js';
+import { brancherPartage } from './partage/partage.js';
 import { DATE } from './publier.js';
 import { SECTIONS } from './vue/categories.js';
 import { $, etat, h, LANGUE } from './vue/dom.js';
@@ -32,6 +33,7 @@ function afficher() {
   ].flat(2).filter(Boolean));
 }
 
+brancherPartage();
 brancherChargement((report) => {
   r = report;
   tesLogs = true;
@@ -49,6 +51,18 @@ $('recherche').addEventListener('input', (e) => {
   moi = trouve?.compte ?? null;
   afficher();
 });
+
+// Le Leak Finder reste local tant que la théorie n'est pas arrêtée : en ligne, le bouton reste « soon ».
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const b = $('leak');
+  b.disabled = false;
+  b.title = 'Tips to improve, from your own numbers (local only for now).';
+  b.querySelector('.pastille').textContent = 'local';
+  b.addEventListener('click', () => {
+    const nom = $('recherche').value.trim();
+    location.href = `leak/${nom ? `?player=${encodeURIComponent(nom)}` : ''}`;
+  });
+}
 
 $('theme').addEventListener('click', () => {
   const clair = document.documentElement.dataset.theme !== 'clair';

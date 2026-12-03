@@ -10,7 +10,7 @@ export const BOONS = {
 const MINUTE = 60000;
 
 // Médiane, pas moyenne : un mort qui revient du spawn (jusqu'à 35 000 unités) ne fait pas d'un fight raté une soirée loin du tag.
-const medianePonderee = (paires) => {
+export const medianePonderee = (paires) => {
   let reste = paires.reduce((a, [, poids]) => a + poids, 0) / 2;
   return [...paires].sort((a, b) => a[0] - b[0]).find(([, poids]) => (reste -= poids) <= 0)?.[0] ?? null;
 };
