@@ -212,6 +212,14 @@ h2 .icone.metier { width: 30px; height: 30px; vertical-align: -5px; }
   .discord .mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
+/* La bulle au survol (bulle.js) : une carte de Foudre en petit, son arête comprise ; posée par `translate` depuis le coin de la fenêtre. */
+.bulle { position: fixed; top: 0; left: 0; z-index: 10; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding: 5px 11px;
+  font: 600 var(--t-petit)/1.35 var(--corps); color: var(--texte); pointer-events: none;
+  border: 1px solid var(--contour); border-radius: var(--angle); box-shadow: var(--ombre);
+  background: var(--arete) top left / 46% 2px no-repeat border-box, var(--carte);
+  transition: opacity var(--d-court, 150ms) var(--courbe, ease-out); }
+@starting-style { .bulle { opacity: 0; } }
+
 /* privacy.html : une colonne de lecture. */
 .document { max-width: 760px; }
 .document .carte { display: grid; gap: var(--e3); }

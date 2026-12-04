@@ -16,16 +16,17 @@
   <link rel="stylesheet" href="raidreport.css">
   <link rel="stylesheet" href="leak/leak.css">
   <script type="module" src="leak/leak.js"></script>
+  <script src="bulle.js" defer></script>
 </head>
 <body>
   <main class="page">
     <div class="haut">
       <p class="sur-titre petit doux marque"><img src="favicon.svg" alt="" width="32" height="32">RaidReport · Leak Finder <span class="pastille">beta</span></p>
       <nav class="menu gestes" aria-label="Pages">
-        <a class="bouton discret" href="./">Raid report</a>
+        <a class="bouton discret" href="./" data-bulle="Back to the raids">Raid report</a>
       </nav>
       <div class="coin gestes">
-        <button id="theme" class="bascule" type="button" role="switch" aria-checked="false" aria-label="Day theme" title="Day / night">
+        <button id="theme" class="bascule" type="button" role="switch" aria-checked="false" aria-label="Day theme" data-bulle="Switch to day" data-bulle-oui="Switch to night">
           <svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
           <svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
           <span class="rond"></span>
