@@ -40,8 +40,8 @@ const FACE = {
   cc: (p) => [p.statsAll[0].appliedCrowdControl, p.defenses[0].receivedCrowdControl],
   mitigation: (p) => [mitiges(p.defenses[0]), compte(p.statsAll[0], ['blocked', 'evaded', 'invulned'])],
 };
-// Un spike : le plus gros total du squad en 3 secondes, le temps d'une bombe (un pic d'une seconde se coupe
-// souvent entre deux cases d'EI). `series` : les cumuls seconde par seconde de chaque joueur (`damage1S` d'EI).
+// Un spike : le plus gros total en 3 secondes, le temps d'une bombe (un pic d'une seconde se coupe souvent entre deux
+// cases d'EI) ; d'un joueur au report, du squad dans la section Team. `series` : des cumuls seconde par seconde (`damage1S` d'EI).
 export const SPIKE_S = 3;
 export function spike(series) {
   const n = Math.max(0, ...series.map((s) => s.length));
@@ -53,6 +53,9 @@ export function spike(series) {
   }
   return meilleur;
 }
+// Un log sans les séries (réduit avant le 2026-12-04) n'a pas de spike.
+const pic = (serie) => spike([serie ?? []])?.valeur ?? null;
+const record = (parts, champ) => Math.max(0, ...parts.map((x) => x[champ] ?? 0)) || null;
 
 export const nouvelleFace = () => Object.fromEntries(Object.keys(FACE).map((k) => [k, { donnes: 0, recus: 0 }]));
 export const ajouteFace = (face, p) => {
@@ -86,7 +89,6 @@ export function rapport(fights) {
   let debut = Infinity, fin = -Infinity, morts = 0, downs = 0, downsEnnemis = 0, kills = 0;
   let gagnes = 0, perdus = 0, ennemisVus = 0, presents = 0;
   const face = nouvelleFace();
-  const spikes = { degats: null, soin: null }; // { valeur, quand } : le meilleur de la soirée
 
   for (const f of fights) {
     const t0 = instant(f.timeStartStd);
@@ -112,11 +114,6 @@ export function rapport(fights) {
     // La taille : les joueurs ennemis vus dans le log, face aux nôtres présents.
     ennemisVus += ennemis.length;
     presents += squad.filter((p) => p.activeTimes[0] > 0).length;
-    // Un log sans les séries (réduit avant le 2026-12-04) n'a pas de spike.
-    for (const [cle, serie] of [['degats', (p) => p.damage1S?.[0]], ['soin', (p) => p.extHealingStats?.healing1S?.[0]]]) {
-      const s = spike(squad.map(serie).filter(Boolean));
-      if (s && s.valeur > (spikes[cle]?.valeur ?? 0)) spikes[cle] = { valeur: s.valeur, quand: t0 + s.seconde * 1000 };
-    }
     let tag = null;
     if (cmd) {
       tag = parCommandant.get(cmd.account) ?? { compte: cmd.account, fights: 0, ms: 0, kills: 0, morts: 0, downs: 0, downsEnnemis: 0, distances: [], squad: nouvelleFace() };
@@ -141,6 +138,7 @@ export function rapport(fights) {
         cc: p.statsAll[0].appliedCrowdControl ?? 0, ccDown: p.statsAll[0].appliedCrowdControlDownContribution ?? 0,
         heal: donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing'),
         barriere: donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier'),
+        spikeDegats: pic(p.damage1S?.[0]), spikeSoin: pic(p.extHealingStats?.healing1S?.[0]),
         ...Object.fromEntries(Object.entries(BOONS).map(([k, { id, empile }]) => [k, secondesDonnees(p, id, empile, autres, ms)])),
       };
     });
@@ -208,16 +206,15 @@ export function rapport(fights) {
     },
     commandants,
     distance,
-    degats: parMinute('downContribution', (ps) => ({ degatsTotaux: somme(ps, 'degats') })),
+    degats: parMinute('downContribution', (ps) => ({ degatsTotaux: somme(ps, 'degats'), spike: record(ps, 'spikeDegats') })),
     strips: parMinute('strips', (ps) => ({ stripsDown: somme(ps, 'stripsDown') })),
     cleanses: parMinute('cleanses'),
     mitigation: parMinute('mitigation'),
     cc: parMinute('cc', (ps) => ({ ccDown: somme(ps, 'ccDown') })),
     // Un joueur seul pèse peu face à l'ennemi : ces chiffres se lisent en squad, donnés face à reçus.
     squad: face,
-    spikes: { ...spikes, secondes: SPIKE_S },
-    // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas.
-    heal: parMinute('heal').filter((l) => l.total > 0),
+    // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas. Le spike de soin compte le soin sur soi (`healing1S` d'EI).
+    heal: parMinute('heal', (ps) => ({ spike: record(ps, 'spikeSoin') })).filter((l) => l.total > 0),
     barriere: parMinute('barriere').filter((l) => l.total > 0),
     boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, parMinute(k)])),
   };
