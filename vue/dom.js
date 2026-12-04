@@ -27,7 +27,8 @@ export const duree = (ms) => {
   const min = Math.round(ms / 60000);
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`;
 };
-export const rangTexte = (n) => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+export const heure = (ms) => new Date(ms).toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' });
+export const rangTexte =(n) => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 export const kd = (x) => (x === null ? '—' : nombre(x, 2));
 export const note = (n) => nombre(n, n % 1 ? 1 : 0);
 

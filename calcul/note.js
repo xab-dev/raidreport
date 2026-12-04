@@ -1,6 +1,6 @@
 // La note du commandant, sur 20 : subjective et pour rire (docs/SPEC.md, « La note »).
 // Chaque critère donne un score de −1 à +1, 0 pour « un raid correct » ; la note vaut 10 + Σ poids × score, les poids font 10.
-// Les neutres sont calés à l'instinct sur la seule soirée du 2 décembre : à revoir après quelques soirées.
+// Neutres et poids recalés le 2026-12-05 sur 12 soirées de tag de la base (le pack pesait trop, le CC prédisait peu).
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 
@@ -12,12 +12,12 @@ const CRITERES = {
   kd: [3, ({ kills, morts }) => (morts ? clamp(Math.log2(kills / morts) / 2, -1, 1) : kills ? 1 : 0)],
   // Finition : 70 % des ennemis à terre achevés, la norme d'un raid correct ; 90 % = +1, 50 % = −1.
   finition: [2, ({ kills, downsEnnemis }) => (downsEnnemis ? clamp((kills / downsEnnemis - 0.7) / 0.2, -1, 1) : 0)],
-  // Pack : la moitié du squad à moins de 400 du tag (la portée de la plupart des soutiens) ; 200 = +1, 800 = −1.
-  pack: [1.5, ({ distanceMediane }) => (distanceMediane ? clamp(Math.log2(400 / distanceMediane), -1, 1) : 0)],
-  cc: [1.5, ({ squad }) => face(squad?.cc)],
-  strips: [1.5, ({ squad }) => face(squad?.strips)],
-  // Relevés : la part de nos downs qui ne finit pas morte ; 30 % deviné, 50 % = +1, 10 % = −1.
-  releves: [0.5, ({ morts, downs }) => (downs ? clamp((1 - morts / downs - 0.3) / 0.2, -1, 1) : 0)],
+  // Pack : la distance médiane au tag ; 800, la médiane des soirées de la base ; 400 (la portée des soutiens) = +1, 1600 = −1.
+  pack: [2, ({ distanceMediane }) => (distanceMediane ? clamp(Math.log2(800 / distanceMediane), -1, 1) : 0)],
+  cc: [1, ({ squad }) => face(squad?.cc)],
+  strips: [1, ({ squad }) => face(squad?.strips)],
+  // Relevés : la part de nos downs qui ne finit pas morte ; 30 %, la médiane des soirées ; 50 % = +1, 10 % = −1.
+  releves: [1, ({ morts, downs }) => (downs ? clamp((1 - morts / downs - 0.3) / 0.2, -1, 1) : 0)],
 };
 
 // La couleur de la note suit les verdicts : rouge sous « Decent », vert dès « Solid ».

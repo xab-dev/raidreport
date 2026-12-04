@@ -34,8 +34,8 @@ body:not([data-vue="accueil"]) .accueil-seul, body:not([data-vue="rapport"]) .ra
 /* Quatre cartes : deux par rangée plutôt que trois et une seule. */
 .grille.paire { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 /* Côte à côte, les classements partent à la même hauteur : chaque sous-titre y garde deux lignes.
-   900 px : là où `.paire` passe à deux colonnes (2 × 420, l'écart et les marges de la page). */
-@media (min-width: 900px) { .paire .sous { min-height: 2lh; } }
+   900 px : là où `.paire` passe à deux colonnes (2 × 420, l'écart et les marges de la page) ; les autres grilles y en ont trois. */
+@media (min-width: 900px) { .grille .sous { min-height: 2lh; } }
 /* La mention de l'addon au bas de la carte : alignée entre Healing et Barrier, bouton « See the whole squad » ou non. */
 .carte:has(> .mention-addon) { display: flex; flex-direction: column; }
 .mention-addon { margin-top: auto; padding-top: var(--e3); }
@@ -49,7 +49,7 @@ a:hover, .lien:hover { text-decoration-thickness: 2px; }
 .lien { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 
 .commandant { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--e4) var(--e5); align-items: center; }
-.commandant .chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e4); border-top: 1px solid var(--bord); padding-top: var(--e4); }
+.commandant .chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e4); border-top: 1px solid var(--bord); padding-top: var(--e4); }
 @media (max-width: 760px) {
   .commandant { grid-template-columns: 1fr; }
   .commandant .chiffres { grid-template-columns: 1fr 1fr; }
@@ -129,7 +129,7 @@ div:has(> .tout:not([hidden])) .hors-top { display: none; }
 .reglages { display: grid; gap: var(--e3); margin-top: var(--e4); max-width: 60ch; }
 .reglages label { display: grid; gap: var(--e1); }
 ul.raids > li { flex-wrap: wrap; }
-.squad-face { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }
+.squad-face { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3); border-bottom: 1px solid var(--bord); }
 
 /* Les chiffres en couleur (KD, note) ; jamais les pseudos. */
 .teinte-ok { color: var(--etat-ok); }
@@ -211,14 +211,6 @@ h2 .icone.metier { width: 30px; height: 30px; vertical-align: -5px; }
 @media (max-width: 400px) {
   .discord .mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-
-/* La bulle au survol (bulle.js) : une carte de Foudre en petit, son arête comprise ; posée par `translate` depuis le coin de la fenêtre. */
-.bulle { position: fixed; top: 0; left: 0; z-index: 10; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding: 5px 11px;
-  font: 600 var(--t-petit)/1.35 var(--corps); color: var(--texte); pointer-events: none;
-  border: 1px solid var(--contour); border-radius: var(--angle); box-shadow: var(--ombre);
-  background: var(--arete) top left / 46% 2px no-repeat border-box, var(--carte);
-  transition: opacity var(--d-court, 150ms) var(--courbe, ease-out); }
-@starting-style { .bulle { opacity: 0; } }
 
 /* privacy.html : une colonne de lecture. */
 .document { max-width: 760px; }

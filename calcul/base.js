@@ -1,23 +1,67 @@
 // La base du Leak Finder : une fiche par fight, une ligne par membre du squad, des totaux bruts.
 // Elle se remplit par `npm run base` (outils/base.mjs) ; les ratios et les rôles se font à la lecture (analyse.js).
-import { BOONS, instant } from './rapport.js';
+import { ajouteFace, BOONS, instant, nouvelleFace, spike } from './rapport.js';
 import { BOONS_SUPPORT, SORTS, STAB } from './reduire.js';
 
-// Version 2 (2026-12-03) : groupe, might/fury/superspeed, strips et CC suivis d'un down, puits de corruption.
 // Version 3 (2026-12-03) : les comptes sans leur numéro (`Nom` au lieu de `Nom.1234`).
-// Une base de version 2 se migre (`migrer`) ; plus ancienne, elle se reconstruit depuis les logs (outils/base.mjs).
-export const VERSION = 3;
+// Version 4 (2026-12-04) : `equipe`, le fight vu du squad entier, pour la section Team (les commandants).
+// Une base d'une autre version se reconstruit depuis les logs (outils/base.mjs) : `equipe` ne se déduit pas d'une fiche.
+export const VERSION = 4;
 export const baseVide = () => ({ version: VERSION, fights: [], fichiers: {} });
 
 // Le compte sans son numéro : assez pour cumuler un joueur d'une soirée à l'autre, rien de plus (Xavier, 2026-12-03).
 export const sansNumero = (compte) => compte.replace(/\.\d{4}$/, '');
 
-// Une base d'une version antérieure → la version courante, ou null si elle ne se migre pas.
-export function migrer(base) {
-  if (base.version === VERSION) return base;
-  if (base.version !== 2) return null;
-  for (const f of base.fights) for (const j of f.joueurs) j.compte = sansNumero(j.compte);
-  return { ...base, version: VERSION };
+// Une base lue → la base, ou null si elle est d'une autre version (elle se reconstruit).
+export const migrer = (base) => (base.version === VERSION ? base : null);
+
+// Qui tombe le premier, d'après les heures du combat replay : 'nous' si c'est un ennemi, 'eux' si c'est l'un des nôtres.
+// Un acteur déjà à terre ou mort quand il entre dans le log (dans sa première seconde) ne compte pas : ce n'est pas ce fight-là.
+// Sans replay d'un côté ou de l'autre, ou sans personne à terre, null.
+const ENTREE_MS = 1000;
+const premiereFois = (acteurs, cle) => Math.min(...acteurs.flatMap(({ combatReplayData: c }) =>
+  (c?.[cle] ?? []).map(([t]) => t).filter((t) => t > (c.start ?? 0) + ENTREE_MS)));
+function quiTombe(membres, ennemis, cle) {
+  if (!membres.some((p) => p.combatReplayData) || !ennemis.some((t) => t.combatReplayData)) return null;
+  const [eux, nous] = [premiereFois(membres, cle), premiereFois(ennemis, cle)];
+  return nous === eux ? null : nous < eux ? 'nous' : 'eux';
+}
+
+// La synchro du burst (Xavier, 2026-12-04) : les secondes où le squad frappe le plus fort (le cinquième le plus fort de
+// celles où il frappe), et la part des dégâts de chacun qui y tombe. Un DPS hors des bombes tape ce que les heals effacent.
+export const BURST = { part: 0.2 };
+const parSeconde = (s) => s.slice(1).map((x, t) => x - s[t]);
+function secondesDeBurst(membres) {
+  const series = membres.map((p) => p.damage1S?.[0]).filter(Boolean).map(parSeconde);
+  if (!series.length) return null;
+  const squad = Array.from({ length: Math.max(...series.map((s) => s.length)) }, (_, t) => series.reduce((a, s) => a + (s[t] ?? 0), 0));
+  const fortes = squad.map((x, t) => [x, t]).filter(([x]) => x > 0).sort((a, b) => b[0] - a[0]);
+  return new Set(fortes.slice(0, Math.ceil(fortes.length * BURST.part)).map(([, t]) => t));
+}
+function burst(p, secondes) {
+  const s = p.damage1S?.[0];
+  if (!secondes || !s?.length) return { degatsBurst: 0, degatsSerie: 0 };
+  return { degatsBurst: parSeconde(s).reduce((a, x, t) => a + (secondes.has(t) ? x : 0), 0), degatsSerie: s.at(-1) - s[0] };
+}
+
+// Le fight vu du squad entier : l'issue, la taille de l'ennemi, le squad face à lui, les spikes, qui tombe le premier.
+function equipe(f, membres) {
+  const ennemis = f.targets.filter((t) => t.enemyPlayer && !t.isFake);
+  const face = nouvelleFace();
+  for (const p of membres) ajouteFace(face, p);
+  // Un fight réduit avant le 2026-12-04 n'a pas les evades ni les invulns de l'ennemi : sa mitigation face à la leur serait fausse.
+  if (membres.some((p) => p.statsAll[0].evaded === undefined)) face.mitigation = null;
+  const pic =(serie) => spike(membres.map(serie).filter(Boolean))?.valeur ?? null;
+  return {
+    ennemis: ennemis.length,
+    kills: ennemis.reduce((a, t) => a + t.defenses[0].deadCount, 0),
+    downsEnnemis: ennemis.reduce((a, t) => a + t.defenses[0].downCount, 0),
+    face,
+    spike: pic((p) => p.damage1S?.[0]),
+    spikeSoin: pic((p) => p.extHealingStats?.healing1S?.[0]),
+    premierDown: quiTombe(membres, ennemis, 'down'),
+    premiereMort: quiTombe(membres, ennemis, 'dead'),
+  };
 }
 
 // Un patch d'équilibrage change ce qu'un rôle peut faire : seuls les fights d'après le dernier comptent.
@@ -83,6 +127,7 @@ export function ficheFight(f) {
   const addon = membres.some((p) => p.extHealingStats);
   const index = new Map(f.players.map((p, i) => [p, i]));
   const desPuits = puits(membres);
+  const bursts = secondesDeBurst(membres);
   const joueurs = membres.filter((p) => p.activeTimes[0] > 0).map((p) => {
     const ms = p.activeTimes[0];
     const [s, d, sup] = [p.statsAll[0], p.defenses[0], p.support[0]];
@@ -102,11 +147,12 @@ export function ficheFight(f) {
       stabSurSoi: p.buffUptimes?.find((b) => b.id === STAB)?.buffData[0].uptime ?? 0,
       morts: d.deadCount, downs: d.downCount, degatsRecus: d.damageTaken, esquives: d.dodgeCount ?? 0, blocks: d.blockedCount,
       ...desPuits.get(p),
+      ...burst(p, bursts),
     };
   });
   if (!joueurs.length) throw new Error('nobody from the squad in this log');
   const comptes = joueurs.map((j) => j.compte).sort();
-  return { id: `${debut}-${comptes[0]}`, debut, fin: instant(f.timeEndStd), joueurs };
+  return { id: `${debut}-${comptes[0]}`, debut, fin: instant(f.timeEndStd), joueurs, equipe: equipe(f, membres) };
 }
 
 // Deux logs du même fight (deux joueurs du squad l'ont enregistré) : ils se chevauchent pour l'essentiel

@@ -24,6 +24,9 @@ function verifier(v, cle) {
   throw new Error(`unexpected value in "${cle}"`);
 }
 
+// Les heures des downs et des morts (combat replay d'EI) : qui tombe le premier, pour la section Team du Leak Finder.
+const replay = (x) => x.combatReplayData && { combatReplayData: garde(x.combatReplayData, ['start', 'down', 'dead']) };
+
 // `renomme(p)` → { account, name } : l'outil des fixtures y anonymise les joueurs.
 export function reduire(j, renomme = (p) => ({ account: p.account, name: p.name })) {
   const r = {
@@ -33,19 +36,24 @@ export function reduire(j, renomme = (p) => ({ account: p.account, name: p.name 
       ...garde(p, ['profession', 'group', 'hasCommanderTag', 'notInSquad', 'activeTimes']),
       dpsAll: [garde(p.dpsAll[0], ['damage'])],
       statsAll: [garde(p.statsAll[0], ['distToCom', 'stackDist', 'downContribution', 'appliedCrowdControl', 'appliedCrowdControlDownContribution',
-        'blocked', 'againstDownedDamage', 'killed', 'downed', 'interrupts'])],
+        'blocked', 'evaded', 'invulned', 'againstDownedDamage', 'killed', 'downed', 'interrupts'])],
       support: [garde(p.support[0], ['boonStrips', 'boonStripDownContribution', 'condiCleanse', 'resurrects', 'resurrectTime'])],
       defenses: [garde(p.defenses[0], ['blockedCount', 'deadCount', 'downCount', 'receivedCrowdControl', 'boonStrips', 'damageTaken',
         'dodgeCount', 'evadedCount', 'invulnedCount', 'downDuration', 'deadDuration'])],
       ...(p.rotation && { rotation: p.rotation.filter((r) => sorts.has(r.id)).map((r) => ({ id: r.id, skills: r.skills.map((s) => garde(s, ['castTime'])) })) }),
       ...(p.buffUptimes && { buffUptimes: p.buffUptimes.filter((b) => b.id === STAB).map((b) => ({ id: b.id, buffData: [garde(b.buffData[0], ['uptime'])] })) }),
-      ...(p.extHealingStats && { extHealingStats: { outgoingHealingAllies: p.extHealingStats.outgoingHealingAllies.map((c) => [garde(c[0], ['healing'])]) } }),
+      // Les spikes : dégâts et soin cumulés seconde par seconde, pour le squad seulement (~50 Ko par fight).
+      ...(!p.notInSquad && p.damage1S && { damage1S: [p.damage1S[0]] }),
+      ...(!p.notInSquad && replay(p)),
+      ...(p.extHealingStats && { extHealingStats: { outgoingHealingAllies: p.extHealingStats.outgoingHealingAllies.map((c) => [garde(c[0], ['healing'])]),
+        ...(!p.notInSquad && p.extHealingStats.healing1S && { healing1S: [p.extHealingStats.healing1S[0]] }) } }),
       ...(p.extBarrierStats && { extBarrierStats: { outgoingBarrierAllies: p.extBarrierStats.outgoingBarrierAllies.map((c) => [garde(c[0], ['barrier'])]) } }),
       ...(p.squadBuffs && { squadBuffs: p.squadBuffs.filter((b) => ids.has(b.id)).map((b) => ({ id: b.id, buffData: [garde(b.buffData[0], ['generation'])] })) }),
     })),
     targets: j.targets.map((t) => ({
       ...garde(t, ['enemyPlayer', 'isFake']),
       defenses: [garde(t.defenses[0], ['downCount', 'deadCount'])],
+      ...(t.enemyPlayer && replay(t)),
     })),
   };
   verifier(r, '');

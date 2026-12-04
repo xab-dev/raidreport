@@ -23,6 +23,10 @@ export const STATS = [
   { cle: 'efficacite', titre: 'Damage efficiency', icone: 'degats', categorie: 'offense', sens: 1, unite: '%', d: 1, valeur: part('downContribution', 'degats'),
     poids: { dps: 1, strip: 0.5 }, fuite: 'too much of your damage is wasted',
     pourquoi: 'A low share means your damage lands where it downs nobody: outside the team burst, on targets healed back up, or on players safe behind their blob.' },
+  { cle: 'synchro', titre: 'Damage in the bursts', icone: 'degats', categorie: 'offense', sens: 1, unite: '%', valeur: part('degatsBurst', 'degatsSerie'),
+    applicable: (p) => p.degatsSerie > 0, minutes: (p) => p.minSerie, poids: { dps: 1.5, strip: 1 }, fuite: 'your damage lands outside the squad’s bursts',
+    detail: () => 'The bursts: the fifth of each fight’s seconds where the squad hits hardest.',
+    pourquoi: 'Enemies go down in a few big seconds, when the whole squad bombs on the call. Damage dealt between bursts gets healed back.' },
   { cle: 'surDowns', titre: 'Cleave on downs', icone: 'degats', categorie: 'offense', sens: 1, unite: '/min', valeur: parMin('surDowns'),
     poids: { dps: 1, strip: 1 }, fuite: 'you leave downed enemies alone',
     pourquoi: 'A downed enemy who gets rallied or rezzed undoes the push. Cleave the downs before moving on.' },
@@ -71,12 +75,10 @@ export const STATS = [
   { cle: 'superspeed', titre: 'Superspeed given', icone: 'superspeed', categorie: 'boons', sens: 1, unite: ' s/min', valeur: parMin('superspeed'),
     poids: { support: 0.5, heal: 0.5 }, fuite: 'you give too little superspeed',
     pourquoi: 'Superspeed lets the group reposition and catch the push or get out of a bomb.' },
-  { cle: 'heal', titre: 'Healing', icone: 'heal', categorie: 'soins', sens: 1, unite: '/min', valeur: (p) => p.heal / p.minHeal, minutes: (p) => p.minHeal,
-    poids: { heal: 3, support: 1 }, fuite: 'you heal too little',
-    pourquoi: 'Healing keeps the group off the floor between pushes: stay where your group fights.' },
-  { cle: 'barriere', titre: 'Barrier', icone: 'barriere', categorie: 'soins', sens: 1, unite: '/min', valeur: (p) => p.barriere / p.minHeal, minutes: (p) => p.minHeal,
-    poids: { heal: 0.5 }, fuite: 'you give too little barrier',
-    pourquoi: 'Barrier lands ahead of the hit: healing that arrives before the damage.' },
+  // Le soin et la barrière ensemble : un Specter soigne surtout par barrière, un Druid presque pas.
+  { cle: 'heal', titre: 'Healing + barrier', icone: 'heal', categorie: 'soins', sens: 1, unite: '/min', valeur: (p) => (p.heal + p.barriere) / p.minHeal,
+    minutes: (p) => p.minHeal, poids: { heal: 3, support: 1 }, fuite: 'you heal too little',
+    pourquoi: 'Healing and barrier keep the group off the floor between pushes: stay where your group fights.' },
   { cle: 'cleanses', titre: 'Cleanses', icone: 'cleanses', categorie: 'soins', sens: 1, unite: '/min', d: 1, valeur: parMin('cleanses'),
     poids: { heal: 2, stab: 1, support: 1 }, fuite: 'you cleanse too little',
     pourquoi: 'Conditions left on the group turn into downs: cleanse right after the enemy bombs land.' },
@@ -108,6 +110,58 @@ export const STATS = [
     pourquoi: 'Little stability on you means your supports’ pulses miss you: stick to your group.' },
 ];
 
+// La section Team (Xavier, 2026-12-04) : le squad d'un commandant sur ses fights avec le tag (equipe.js), face aux squads
+// des autres commandants de la base. Poids et textes : premier jet de Claude.
+export const CATEGORIES_EQUIPE = { issue: 'Results', combat: 'The fight', tempo: 'Tempo', cohesion: 'Cohesion' };
+const POIDS = (x) => ({ commandant: x });
+const face2 = (cle) => (q) => (q.face[cle].recus ? q.face[cle].donnes / q.face[cle].recus : null);
+const sur = (n, total) => (total ? (100 * n) / total : null);
+const assezFights = (n) => (q) => n(q) >= SEUILS.fightsEquipe;
+const premiers = (cle) => (q) => q[cle].nous.fights + q[cle].eux.fights;
+
+export const STATS_EQUIPE = [
+  { cle: 'victoires', titre: 'Fights won', icone: 'degats', categorie: 'issue', sens: 1, unite: '%', valeur: (q) => sur(q.gagnes, q.fights),
+    assez: assezFights((q) => q.fights), poids: POIDS(2), fuite: 'your squad loses too many fights',
+    pourquoi: 'A fight is won when we kill more than we lose. The categories below say where the lost ones slip away.' },
+  { cle: 'kd', titre: 'KD', icone: 'morts', categorie: 'issue', sens: 1, unite: '', d: 2, valeur: (q) => (q.morts ? q.kills / q.morts : null),
+    assez: assezFights((q) => q.fights), poids: POIDS(2), fuite: 'your squad trades badly',
+    pourquoi: 'Kills for each death of ours: a squad that dies a lot wins fights and still bleeds players to the spawn.' },
+  { cle: 'degatsFace', titre: 'Damage dealt vs taken', icone: 'degats', categorie: 'combat', sens: 1, unite: '', d: 2, valeur: face2('degats'),
+    poids: POIDS(1.5), fuite: 'your squad takes more than it deals',
+    pourquoi: 'Under 1, the enemy bombs land and ours don’t: push together, on the call, and get out of their fields.' },
+  { cle: 'spike', titre: 'Burst per player', icone: 'degats', categorie: 'combat', sens: 1, unite: '', valeur: (q) => q.spikeMedian,
+    assez: assezFights((q) => q.spikes.length), poids: POIDS(1), fuite: 'your bombs hit softly',
+    detail: (q) => `Each fight’s best 3 seconds of squad damage, split by the players present. Your squad’s record: ${Math.round(q.spikeMax / 1000)}k in 3 seconds.`,
+    pourquoi: 'A bomb downs a blob only when everyone fires at once: wells, strips, CC and burst on the same call.' },
+  { cle: 'finition', titre: 'Downs finished', icone: 'morts', categorie: 'combat', sens: 1, unite: '%', valeur: (q) => sur(q.kills, q.downsEnnemis),
+    poids: POIDS(1.5), fuite: 'downed enemies get back up',
+    pourquoi: 'A down that rallies or gets rezzed is a fight half won. Cleave the downs before chasing the next ones.' },
+  { cle: 'stripsFace', titre: 'Strips given vs taken', icone: 'strips', categorie: 'combat', sens: 1, unite: '', d: 2, valeur: face2('strips'),
+    poids: POIDS(1.5), fuite: 'the enemy strips more than we do',
+    pourquoi: 'Every boon they keep is stability or protection against our bombs; every boon we lose is ours.' },
+  { cle: 'ccFace', titre: 'CC given vs taken', icone: 'cc', categorie: 'combat', sens: 1, unite: '', d: 2, valeur: face2('cc'),
+    poids: POIDS(1), fuite: 'the enemy CCs more than we do',
+    pourquoi: 'CC lands once stability is gone: ours after the strips, theirs when our stab runs out.' },
+  { cle: 'mitigationFace', titre: 'Damage mitigated vs theirs', icone: 'blocks', categorie: 'combat', sens: 1, unite: '', d: 2, valeur: face2('mitigation'),
+    poids: POIDS(0.5), fuite: 'the enemy avoids more hits than we do',
+    pourquoi: 'Blocks, evades and invulnerabilities timed on their bomb turn it into nothing.' },
+  { cle: 'premierDown', titre: 'First down ours', icone: 'cc', categorie: 'tempo', sens: 1, unite: '%',
+    valeur: (q) => sur(q.premierDown.nous.fights, premiers('premierDown')(q)), assez: assezFights(premiers('premierDown')), poids: POIDS(1),
+    fuite: 'the enemy draws first blood', pourquoi: 'The first down pulls the other side onto a rez: it is the opening that wins fights.' },
+  { cle: 'premiereMort', titre: 'First kill ours', icone: 'morts', categorie: 'tempo', sens: 1, unite: '%',
+    valeur: (q) => sur(q.premiereMort.nous.fights, premiers('premiereMort')(q)), assez: assezFights(premiers('premiereMort')), poids: POIDS(1),
+    fuite: 'the enemy gets the first kill', pourquoi: 'The first kill is a player out until the run back, and the fight tips.' },
+  { cle: 'pack', titre: 'Distance to tag', icone: 'distance', categorie: 'cohesion', sens: -1, unite: '', valeur: (q) => q.dist,
+    assez: (q) => q.dist !== null, poids: POIDS(1.5), fuite: 'your squad spreads out',
+    pourquoi: 'Boons, heals and stab only reach those close to the tag: a squad that strings out dies in pieces.' },
+  { cle: 'releves', titre: 'Downs rallied', icone: 'heal', categorie: 'cohesion', sens: 1, unite: '%', valeur: (q) => sur(Math.max(0, q.downs - q.morts), q.downs),
+    poids: POIDS(1), fuite: 'your downed players die',
+    pourquoi: 'A down picked up before it dies costs nothing: rez on the move, with cover, and keep the pack over them.' },
+  { cle: 'tagMort', titre: 'Tag deaths', icone: 'morts', categorie: 'cohesion', sens: -1, unite: '%', valeur: (q) => sur(q.tagMort.fights, q.fights),
+    assez: assezFights((q) => q.fights), poids: POIDS(1), fuite: 'the tag goes down too often',
+    pourquoi: 'Without the tag the squad loses its calls and its stack point: keep the commander inside the stab and the heals.' },
+];
+
 // Les rôles, devinés des chiffres : web/calcul/roles.js, partagé avec le report.
 export { ROLES, rolesDuFight, SEUILS_ROLES } from '../calcul/roles.js';
 
@@ -125,6 +179,8 @@ export const SEUILS = {
   minutesStat: 10,
   // Une bande se tire d'au moins 5 joueurs ; en dessous, un seul joueur ferait la norme.
   referenceMin: 5,
+  // Une stat de la section Team se lit sur 5 fights au moins (un taux sur 2 fights ne dit rien).
+  fightsEquipe: 5,
   // L'échantillon d'un joueur : sous 1 h, une première indication ; dès 5 h, des bandes qui ne bougent plus guère.
   minutesMin: 60, minutesReco: 300,
   // La bande visée : le quart du milieu de la référence (du 25e au 75e centile).

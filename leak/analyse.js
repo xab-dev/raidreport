@@ -8,18 +8,18 @@ import { THEORIE } from './theorie.js';
 const MINUTE = 60000;
 const SOMMES = ['ms', 'msTag', 'degats', 'downContribution', 'surDowns', 'strips', 'stripsDown', 'cc', 'ccDown', 'cleanses', 'res',
   'stab', 'aegis', 'resistance', 'might', 'fury', 'superspeed', 'protection', 'quickness', 'alacrity',
-  'morts', 'downs', 'degatsRecus', 'esquives', 'blocks', 'puits', 'puitsSync', 'puitsSeuls', 'puitsDecales'];
+  'morts', 'downs', 'degatsRecus', 'esquives', 'blocks', 'puits', 'puitsSync', 'puitsSeuls', 'puitsDecales', 'degatsBurst', 'degatsSerie'];
 const FACE_SQUAD = ['morts', 'downs', 'degatsRecus'];
 
 // La valeur d'une stat chez un profil : undefined si elle ne le concerne pas, null si l'échantillon est trop mince.
-function valeurDe(s, q) {
+export function valeurDe(s, q) {
   if (s.applicable && !s.applicable(q)) return undefined;
   const assez = s.assez ? s.assez(q) : (s.minutes ?? ((x) => x.min))(q) >= SEUILS.minutesStat;
   return assez ? s.valeur(q) : null;
 }
 
 // Une soirée qui passe minuit reste la même nuit.
-const nuit = (debut) => new Date(debut - 6 * 3600e3).toISOString().slice(0, 10);
+export const nuit = (debut) => new Date(debut - 6 * 3600e3).toISOString().slice(0, 10);
 export const resumeBase = (base) => ({
   fights: base.fights.length,
   nuits: new Set(base.fights.map((f) => nuit(f.debut))).size,
@@ -55,7 +55,7 @@ export function profils(base) {
       const role = tenus.get(j);
       const cle = `${j.compte}|${j.profession}|${role}`;
       const p = parCle.get(cle) ?? { cle, compte: j.compte, profession: j.profession, role, noms: new Set(), fights: 0, nuits: new Set(),
-        msHeal: 0, heal: 0, barriere: 0, stabSurSoi: 0, distances: [], ...Object.fromEntries(SOMMES.map((k) => [k, 0])),
+        msHeal: 0, msSerie: 0, heal: 0, barriere: 0, stabSurSoi: 0, distances: [], ...Object.fromEntries(SOMMES.map((k) => [k, 0])),
         ...Object.fromEntries(FACE_SQUAD.map((k) => [`${k}Squad`, 0])) };
       // Ce qu'il aurait eu au rythme des autres membres du fight, lui exclu.
       const autres = total.ms - j.ms;
@@ -64,14 +64,15 @@ export function profils(base) {
       p.noms.add(j.nom);
       p.fights++;
       p.nuits.add(nuit(f.debut));
-      for (const k of SOMMES) p[k] += j[k];
+      for (const k of SOMMES) p[k] += j[k] ?? 0;
       if (j.heal !== null) Object.assign(p, { msHeal: p.msHeal + j.ms, heal: p.heal + j.heal, barriere: p.barriere + j.barriere });
+      if (j.degatsSerie) p.msSerie += j.ms; // un vieux log partagé n'a pas la série seconde par seconde
       if (j.msTag) p.distances.push([j.dist, j.msTag]);
       p.stabSurSoi += j.stabSurSoi * j.ms;
     }
   }
   return [...parCle.values()].filter((p) => p.ms > 0).map((p) => {
-    const q = { ...p, min: p.ms / MINUTE, minTag: p.msTag / MINUTE, minHeal: p.msHeal / MINUTE,
+    const q = { ...p, min: p.ms / MINUTE, minTag: p.msTag / MINUTE, minHeal: p.msHeal / MINUTE, minSerie: p.msSerie / MINUTE,
       dist: medianePonderee(p.distances), stabSurSoi: p.stabSurSoi / p.ms };
     q.valeurs = Object.fromEntries(STATS.map((s) => [s.cle, valeurDe(s, q)]));
     return q;
@@ -86,11 +87,12 @@ const quantile = (tri, q) => {
 };
 
 // La bande visée : écrite dans theorie.js, sinon tirée des autres joueurs du même rôle (de la même profession s'ils sont assez).
+// Une équipe (equipe.js) n'a pas de profession : elle se compare aux squads des autres commandants.
 function reference(tous, cible, stat) {
   const ecrite = THEORIE[`${cible.profession}/${cible.role}`]?.[stat.cle] ?? THEORIE[cible.role]?.[stat.cle];
   if (ecrite) return { bande: ecrite, mediane: (ecrite[0] + ecrite[1]) / 2, nom: 'our theory', n: null };
   const pairs = tous.filter((q) => q !== cible && q.role === cible.role && q.valeurs[stat.cle] != null);
-  const metier = pairs.filter((q) => q.profession === cible.profession);
+  const metier = cible.profession ? pairs.filter((q) => q.profession === cible.profession) : [];
   const groupe = metier.length >= SEUILS.referenceMin ? metier : pairs;
   if (groupe.length < SEUILS.referenceMin) return null;
   const tri = groupe.map((q) => q.valeurs[stat.cle]).sort((a, b) => a - b);
@@ -98,15 +100,18 @@ function reference(tous, cible, stat) {
   return {
     bande: SEUILS.bande.map((x) => quantile(tri, x)), mediane: quantile(tri, 0.5), n: groupe.length,
     nom: groupe === metier ? `${cible.profession} ${role}` : `other ${role}`,
+    ...(!cible.profession && { quoi: 'squads' }),
   };
 }
 
-function evaluer(tous, cible, stat) {
+export function evaluer(tous, cible, stat) {
   const base = { stat, poids: stat.poids[cible.role], valeur: cible.valeurs[stat.cle], detail: stat.detail?.(cible) ?? null };
   if (base.valeur === null) return { ...base, etat: 'inconnu', raison: stat.assez ? 'Too few to judge yet' : 'Not enough minutes' };
   const ref = reference(tous, cible, stat);
-  if (!ref) return { ...base, etat: 'inconnu', raison: 'Not enough players to compare' };
+  if (!ref) return { ...base, etat: 'inconnu', raison: `Not enough ${cible.profession ? 'players' : 'squads'} to compare` };
   const [bas, haut] = ref.bande;
+  // Une stat que la moitié du rôle ne donne pas ne dit rien de ce rôle : le moindre gramme serait une force.
+  if (stat.sens > 0 && ref.mediane <= 0) return { ...base, etat: 'inconnu', raison: `Most ${ref.quoi ?? 'players'} here don’t give it` };
   // L'écart se compte en largeurs de bande ; une bande nulle (tous à zéro) prend un dixième de la médiane.
   const largeur = Math.max(haut - bas, Math.abs(ref.mediane) * 0.1, 1e-9);
   const v = base.valeur;
@@ -120,7 +125,7 @@ function evaluer(tous, cible, stat) {
 }
 
 const niveau = (x) => NIVEAUX[SEUILS.deviation.filter((s) => x >= s).length];
-function deviation(evals) {
+export function deviation(evals) {
   const lus = evals.filter((e) => e.etat !== 'inconnu');
   if (!lus.length) return null;
   const valeur = lus.reduce((a, e) => a + e.cout, 0) / lus.reduce((a, e) => a + e.poids, 0);

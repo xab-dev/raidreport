@@ -75,10 +75,13 @@ function remonter(carte, ensuite) {
 
 export function carteCategorie(cle, r, moi) {
   const c = categorie(cle);
+  if (!c.lignes(r)) return null;
   // L'addon ne compte que chez qui l'a : sans le dire, un healer croirait qu'il ne soigne rien.
-  return carte([icone(c.cle), c.titre], c.sous, c.entete?.(r), classement(c.lignes(r), moi, c),
+  return carte([icone(c.icone ?? c.cle), c.titre], c.sous, c.entete?.(r), classement(c.lignes(r), moi, c),
     c.addon && h('p', { class: 'petit doux mention-addon' }, "Not in this ranking? You probably don't have the arcdps healing stats addon. ", boutonFenetre('logs', 'How to install it')));
 }
+
+const nuls = (c) => c.fights - c.gagnes - c.perdus;
 
 export function commandant(c) {
   // La note est ce dont on parlera sur Discord : elle va à côté du nom, les chiffres dessous.
@@ -90,10 +93,13 @@ export function commandant(c) {
         h('div', { class: 'note-chiffre' }, avecUnite(note(c.note), '/20'))),
       h('div', {}, h('p', { class: 'etiquette' }, 'Tag rating, highly subjective'), h('p', { class: 'verdict' }, c.verdict), c.pique && h('p', { class: 'doux' }, c.pique)),
     ),
+    // Une soirée publiée avant le 2026-12-04 n'a ni win/loss ni taille de l'ennemi.
     h('div', { class: 'chiffres' },
       chiffre('Fights', String(c.fights)),
-      chiffre('Raid length', duree(c.dureeMs), 'breaks included'),
+      c.gagnes !== undefined && chiffre('Won – lost', `${c.gagnes} – ${c.perdus}`, nuls(c) ? `${nuls(c)} even` : null),
       chiffre('KD', kd(c.kd), `${c.kills} kills · ${c.morts} deaths`, teinte(c.kd, PALIERS_KD)),
+      chiffre('Raid length', duree(c.dureeMs), 'breaks included'),
+      c.ennemisMoyens !== undefined && chiffre('Enemy size', nombre(c.ennemisMoyens), `players per fight · we were ${nombre(c.squadMoyen)}`),
       // Un seul ou mille : un down non achevé est raté. Pas de palier, rouge dès le premier.
       chiffre('Not finished', String(c.downsNonAcheves), 'downed enemies who got back up', c.downsNonAcheves > 0 ? 'teinte-alerte' : ''),
     ));
@@ -124,7 +130,7 @@ export function pack(r, moi) {
 export function personnel(r, moi) {
   const place = (cle) => {
     const c = categorie(cle);
-    const lignes = c.lignes(r);
+    const lignes = c.lignes(r) ?? [];
     const i = lignes.findIndex((l) => l.compte === moi);
     return i < 0 ? null : { c, l: lignes[i], rang: i + 1, sur: lignes.length };
   };
@@ -136,7 +142,7 @@ export function personnel(r, moi) {
   const { l } = groupes.flatMap((g) => g.places).find((p) => !p.l.role) ?? groupes[0].places[0];
   // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
   const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
-    h('span', { class: 'petit doux' }, icone(c.cle), c.titre),
+    h('span', { class: 'petit doux' }, icone(c.icone ?? c.cle), c.titre),
     h('strong', {}, l.valeur ? avecUnite(valeur(l.valeur, c.d ?? 0), c.unite) : '—'),
     h('span', { class: 'petit rang-perso' }, l.valeur ? `${rangTexte(rang)} of ${sur}${l.role ? ` · ${minutes(l)}` : ''}` : 'not your role tonight'));
   return h('section', { class: 'carte personnel' },

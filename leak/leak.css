@@ -82,3 +82,11 @@ ul.forces > li { align-items: center; }
 .categorie .ligne-stat { grid-template-columns: minmax(110px, 1.3fr) minmax(60px, 1fr) auto; }
 .categorie .ligne-stat .cible { grid-column: 2 / -1; margin-top: calc(-1 * var(--e2)); }
 .categorie .qui .petit { white-space: normal; }
+
+/* La section Team (les commandants) : les chiffres du squad, puis ce qui décide ses fights. */
+.equipe { display: grid; gap: var(--e3); }
+.equipe > p { max-width: none; margin: 0; }
+.equipe .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e4); border-top: 1px solid var(--bord); padding-top: var(--e4); }
+.decisifs ul.liste > li { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr 1fr; gap: var(--e3); align-items: center; }
+.decisifs .cote { display: grid; }
+.decisifs .cote strong { font: 700 var(--t-sous)/1.2 var(--titres); }

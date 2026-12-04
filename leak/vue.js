@@ -1,5 +1,5 @@
 // Le Leak Finder à l'écran : l'échantillon, la déviation et ses axes, les chantiers, les catégories.
-import { avecUnite, duree, h, icone, metier, nombre, valeur } from '../vue/dom.js';
+import { avecUnite, chiffre, duree, h, icone, metier, nombre, valeur } from '../vue/dom.js';
 import { CATEGORIES, NIVEAUX, ROLES, SEUILS } from './stats.js';
 
 const TEINTE_NIVEAU = ['teinte-ok', 'teinte-attention', 'teinte-alerte', 'teinte-alerte'];
@@ -7,8 +7,8 @@ const teinteNiveau = (d) => (d ? TEINTE_NIVEAU[NIVEAUX.indexOf(d.niveau)] : '');
 const TEINTE_ETAT = { fuite: 'teinte-alerte', force: 'teinte-ok', ok: '', inconnu: '' };
 
 const chiffreStat = (e, x = e.valeur) => avecUnite(valeur(x, e.stat.d ?? 0), e.stat.unite);
-const bandeTexte = (e) => `${valeur(e.ref.bande[0], e.stat.d ?? 0)}–${valeur(e.ref.bande[1], e.stat.d ?? 0)}${e.stat.unite.trim() === '%' ? ' %' : ''}`;
-const refTexte = (r) => (r.n ? `${r.nom} (${r.n} players)` : r.nom);
+const bandeTexte = (e) => `${valeur(e.ref.bande[0], e.stat.d ?? 0)}–${valeur(e.ref.bande[1], e.stat.d ?? 0)}${e.stat.unite.trim() === '%' ? '%' : ''}`;
+const refTexte = (r) => (r.n ? `${r.nom} (${r.n} ${r.quoi ?? 'players'})` : r.nom);
 export const pluriel = (n, mot) => `${n} ${mot}${n === 1 ? '' : 's'}`;
 
 // Quatre crans, allumés jusqu'au niveau (comme la barre du poker).
@@ -108,6 +108,31 @@ export function carteCategorie(c) {
     crans(c.deviation),
     h('p', { class: 'petit doux' }, pire ? `Worst: ${pire.stat.titre.toLowerCase()} · ` : '', `${pluriel(c.deviation?.lus ?? 0, 'stat')} rated`),
     h('div', { class: 'stats' }, c.evals.map(ligneStat)));
+}
+
+// La section Team : les chiffres du squad, puis ce qui décide ses fights (le taux de victoire, d'un côté et de l'autre).
+const tauxTexte = (x) => (x.fights ? `${Math.round((100 * x.gagnes) / x.fights)} %` : '—');
+export function equipeFaits(t) {
+  const f = t.faits;
+  const nuls = t.cible.fights - f.gagnes - f.perdus;
+  return h('section', { class: 'carte equipe' },
+    h('p', { class: 'etiquette' }, 'Your squad'),
+    h('p', { class: 'doux' }, `Every fight with your tag in the base: ${pluriel(t.cible.fights, 'fight')} over ${pluriel(t.cible.nuits, 'night')}, ${duree(t.cible.ms)}. Compared with the squads of the ${t.commandants - 1} other commanders.`),
+    h('div', { class: 'chiffres' },
+      chiffre('Won – lost', `${f.gagnes} – ${f.perdus}`, nuls ? `${nuls} even` : null),
+      chiffre('KD', f.morts ? nombre(f.kills / f.morts, 2) : '—', `${f.kills} kills · ${f.morts} deaths`),
+      chiffre('Enemy size', nombre(f.ennemisMoyens), `per fight · we were ${nombre(f.squadMoyen)}`),
+      f.spikeMax && chiffre('Best spike', valeur(f.spikeMax), 'damage in 3 s'),
+      f.spikeSoinMax && chiffre('Best heal spike', valeur(f.spikeSoinMax), 'healing in 3 s')));
+}
+
+export function decisifs(t) {
+  const cote = (x) => h('div', { class: 'cote' }, h('span', { class: 'petit doux' }, x.nom), h('strong', {}, tauxTexte(x)),
+    h('span', { class: 'petit doux' }, x.fights ? `won ${x.gagnes} of ${x.fights}` : 'no fight'));
+  return h('section', { class: 'carte decisifs' },
+    h('h3', {}, 'What decides your fights'),
+    h('p', { class: 'sous' }, 'How often your squad wins, one side and the other.'),
+    h('ul', { class: 'liste' }, t.decisifs.map((d) => h('li', {}, h('span', { class: 'nom' }, d.titre), cote(d.avec), cote(d.sans)))));
 }
 
 export function entete(a, choisir) {

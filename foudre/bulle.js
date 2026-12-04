@@ -1,3 +1,4 @@
+// Foudre 0.4 (2026-12-04), venue de RaidReport : un attribut `data-bulle` sur un cliquable, ce script chargé en `defer`.
 // Les bulles au survol : quelques mots sur ce que fait un cliquable (`data-bulle` ; `data-bulle-oui` quand un interrupteur est allumé).
 // Au-dessus de la case : le curseur pend sous sa pointe, il ne la couvre jamais. Faute de place en haut, dessous, et sous le curseur.
 (function () {
