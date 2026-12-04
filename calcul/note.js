@@ -23,19 +23,36 @@ const CRITERES = {
 // La couleur de la note suit les verdicts : rouge sous « Decent », vert dès « Solid ».
 export const PALIERS_NOTE = [9, 13];
 const VERDICTS = [
-  [17, 'Tag legend. The enemy is still talking about it on their Discord.'],
-  [PALIERS_NOTE[1], 'Solid. The squad follows, the bags drop.'],
-  [PALIERS_NOTE[0], 'Decent. Seen worse, seen better, mostly seen walls.'],
-  [5, 'Rough night. The tag went sightseeing.'],
-  [0, 'The tag was last seen charging a 60-man zerg alone.'],
+  [17, ['Tag legend. The enemy is still talking about it on their Discord.',
+    'Tag legend. Somewhere, an enemy commander is rethinking their life.',
+    'Tag legend. Map chat is begging for mercy.']],
+  [PALIERS_NOTE[1], ['Solid. The squad follows, the bags drop.',
+    'Solid. Clean pushes, full bags, nobody lost in a keep.',
+    'Solid. Not a highlight reel, but the loot bags disagree.']],
+  [PALIERS_NOTE[0], ['Decent. Seen worse, seen better, mostly seen walls.',
+    'Decent. Some good pushes, some scenic tours of the borderland.',
+    'Decent. Half the fights won, the other half blamed on lag.']],
+  [5, ['Rough night. The tag went sightseeing.',
+    'Rough night. The waypoint saw more action than the fights.',
+    'Rough night. Even the dolyaks had better positioning.']],
+  [0, ['The tag was last seen charging a 60-man zerg alone.',
+    'The enemy has asked for this tag to lead every night.',
+    'Spawn camping, but the wrong way round.']],
 ];
+// Par critère : [quand il coûte des points, quand il en rapporte].
 const PIQUES = {
-  kd: ['Spawn knows you by name.', 'Bags were raining all night.'],
-  finition: ['Lots of enemies downed… who got up and thanked you.', 'Nobody got back up. Nobody.'],
-  pack: ['The pack scattered like breadcrumbs.', 'A pack so tight it looked like one player.'],
-  cc: ['Pushed, pulled, stunned: the enemy played ping-pong with us.', 'The enemy spent the night on the floor.'],
-  strips: ['Our boons went home with the enemy.', 'Enemy boons evaporated on contact.'],
-  releves: ['Downed meant dead. Nobody came back.', 'Down, up, again: this squad refused to die.'],
+  kd: [['Spawn knows you by name.', 'The enemy says thanks for the free loot.', 'The respawn timer became a social event.'],
+    ['Bags were raining all night.', 'Inventory full by the second fight.', 'The enemy spawn had a queue tonight.']],
+  finition: [['Lots of enemies downed… who got up and thanked you.', 'Downed is not dead. Someone tell the squad.', 'Enemies hit the floor, then rallied off our own deaths.'],
+    ['Nobody got back up. Nobody.', 'Down meant done. Cleaves on point.', 'Every down became a bag.']],
+  pack: [['The pack scattered like breadcrumbs.', 'Some followed the tag, others followed their dreams.', 'Stack on tag? The squad read it as a suggestion.'],
+    ['A pack so tight it looked like one player.', 'Stacked like a well-sorted inventory.', 'Boons reached everyone. Even the shy ones.']],
+  cc: [['Pushed, pulled, stunned: the enemy played ping-pong with us.', 'We spent more time in the air than on the ground.', 'Stability? Never heard of her.'],
+    ['The enemy spent the night on the floor.', 'Their stability melted, their frontline flew.', 'Pull, push, launch: the enemy got the full theme park.']],
+  strips: [['Our boons went home with the enemy.', 'The enemy kept their boons and took ours as souvenirs.', 'Their boons stayed shiny all night.'],
+    ['Enemy boons evaporated on contact.', 'The enemy walked in buffed and left naked.', 'Not a single boon survived the push.']],
+  releves: [['Downed meant dead. Nobody came back.', 'Rez button? Must be on someone else’s bar.', 'Every down was a one-way ticket to spawn.'],
+    ['Down, up, again: this squad refused to die.', 'The healers had the busiest night of their lives.', 'Downstate was just a short nap.']],
 };
 
 export function noteCommandant(stats) {
@@ -45,10 +62,13 @@ export function noteCommandant(stats) {
   const triees = Object.entries(parts).sort((a, b) => a[1] - b[1]);
   // La pire composante si elle coûte des points, sinon la meilleure.
   const [cle, valeur] = triees[0][1] < 0 ? triees[0] : triees.at(-1);
+  // Le tirage vient des chiffres du raid : la même soirée garde ses phrases à chaque affichage, une autre en change.
+  const graine = [stats.kills, stats.morts, stats.downs, stats.downsEnnemis].reduce((h, x) => (h * 31 + (x | 0)) >>> 0, 7);
+  const tire = (liste, decalage) => liste[(graine + decalage) % liste.length];
   return {
     note,
-    verdict: VERDICTS.find(([seuil]) => note >= seuil)[1],
-    pique: valeur ? PIQUES[cle][valeur < 0 ? 0 : 1] : null,
+    verdict: tire(VERDICTS.find(([seuil]) => note >= seuil)[1], 0),
+    pique: valeur ? tire(PIQUES[cle][valeur < 0 ? 0 : 1], 1) : null,
     parts,
   };
 }
