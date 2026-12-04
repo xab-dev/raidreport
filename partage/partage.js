@@ -1,4 +1,4 @@
-// « Load your logs » dans « Record your own logs » : un joueur partage ses fights avec la base du Leak Finder.
+// « Share my logs » : un joueur partage ses fights avec la base du Leak Finder.
 // Connexion Google (contre les robots), puis chaque fight réduit et préparé (preparer.js) part dans Firestore.
 // Les .zevtc passent d'abord par dps.report, comme « Load my logs » ; la fenêtre le dit avant le clic.
 import { reduire } from '../calcul/reduire.js';
@@ -112,10 +112,9 @@ async function boutonCharger() {
 
 export function brancherPartage() {
   if (!FIREBASE) return; // pas encore de projet Firebase : la section reste cachée
-  $('partage').hidden = false;
-  // La fenêtre « Record your own logs » s'ouvre par le menu ou sous la carte Healing : on guette son ouverture.
-  new MutationObserver(() => $('aide-logs').open && firebase().catch((err) => dire(`Sharing unavailable: ${err.message}`)))
-    .observe($('aide-logs'), { attributes: true, attributeFilter: ['open'] });
+  $('aller-partage').hidden = false;
+  new MutationObserver(() => $('aide-partage').open && firebase().catch((err) => dire(`Sharing unavailable: ${err.message}`)))
+    .observe($('aide-partage'), { attributes: true, attributeFilter: ['open'] });
   $('partage-charger').addEventListener('click', boutonCharger);
   $('partage-fichiers').addEventListener('change', (e) => e.target.files.length && partager([...e.target.files]));
   $('partage-effacer').addEventListener('click', effacer);

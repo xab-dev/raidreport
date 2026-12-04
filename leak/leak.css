@@ -1,0 +1,84 @@
+/* Ce qui est propre au Leak Finder ; le reste vient de Foudre et de raidreport.css. */
+#analyse { display: grid; gap: var(--e4); }
+/* Le sous-titre se coupe à son point, pas à 72 caractères au milieu de la phrase. */
+.tete p { max-width: none; }
+.barre #base { margin: 0; align-self: center; }
+
+.joueur { display: grid; gap: var(--e2); }
+.joueur h2 { display: flex; align-items: center; gap: var(--e2); }
+.joueur strong { color: var(--texte); font-weight: 600; }
+
+.avertissement { border-color: var(--etat-attention); display: grid; gap: var(--e2); }
+.avertissement p { max-width: none; }
+.avertissement.interdit { border-color: var(--etat-alerte); }
+
+/* Le résumé : le niveau de déviation à gauche, les axes à droite, comme le résumé d'un logiciel de poker. */
+.resume { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr); gap: var(--e4) var(--e5); align-items: center; }
+.resume-gauche { display: grid; gap: var(--e2); padding-right: var(--e4); border-right: 1px solid var(--bord); }
+.niveau { font: 700 var(--t-titre)/1.1 var(--titres); }
+.niveau-petit { font: 600 var(--t-corps) var(--titres); white-space: nowrap; }
+.crans { display: flex; gap: 6px; }
+.crans i { flex: 1; max-width: 34px; height: 6px; border-radius: 3px; background: var(--carte-creux); border: 1px solid var(--bord); }
+.crans i.allume { background: currentColor; border-color: currentColor; }
+.axes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e4) var(--e5); }
+.axe { display: grid; gap: var(--e1); }
+.axe-tete { display: flex; justify-content: space-between; gap: var(--e2); }
+.axe-titre { font-weight: 600; }
+.axe-verdict { font-weight: 600; color: var(--glace); }
+.axe-verdict.doux { color: var(--doux); font-weight: 400; }
+.axe-bords { display: flex; justify-content: space-between; }
+/* La piste : la bande du milieu (« in range ») et le repère du joueur. */
+.piste { position: relative; height: 8px; border-radius: 4px; background: var(--carte-creux); border: 1px solid var(--bord); }
+.piste .zone { position: absolute; top: -1px; bottom: -1px; left: 42%; width: 16%; background: var(--choisi); border-inline: 1px solid var(--glace); }
+.piste .repere { position: absolute; top: -5px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--glace); box-shadow: 0 0 0 2px var(--carte); }
+@media (max-width: 760px) {
+  .resume { grid-template-columns: 1fr; }
+  .resume-gauche { border-right: 0; padding-right: 0; }
+}
+@media (max-width: 520px) { .axes { grid-template-columns: 1fr; } }
+
+.titre-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e3); flex-wrap: wrap; }
+.titre-ligne .titre-section { flex: 1; }
+.chantiers { display: grid; gap: var(--e3); }
+
+/* Un chantier ou un dépliant : une carte qui s'ouvre. */
+details.carte { padding-block: var(--e3); }
+details.carte > summary { display: flex; align-items: center; gap: var(--e3); cursor: pointer; list-style: none; flex-wrap: wrap; }
+details.carte > summary::-webkit-details-marker { display: none; }
+details.carte > summary::after { content: "›"; margin-left: var(--e2); color: var(--doux); font-size: var(--t-sous); transition: transform .15s; }
+details.carte[open] > summary::after { transform: rotate(90deg); }
+details.carte > summary .fin { margin-left: auto; }
+details.carte > summary:not(:has(.fin))::after { margin-left: auto; }
+details.carte[open] > summary { margin-bottom: var(--e3); }
+details.carte > p { margin-bottom: var(--e3); }
+.chantier .rang { font: 700 var(--t-sous) var(--titres); font-stretch: 75%; color: var(--efface); min-width: 1.4em; }
+.chantier-titre { font-weight: 600; }
+.pastille.gravite { text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
+.pastille.critical { color: var(--etat-alerte); border-color: var(--etat-alerte); }
+.pastille.important { color: var(--etat-attention); border-color: var(--etat-attention); }
+.pastille.compte { min-width: 2em; text-align: center; }
+.pastille.compte.alerte { color: var(--etat-alerte); border-color: var(--etat-alerte); }
+.pastille.compte.ok { color: var(--etat-ok); border-color: var(--etat-ok); }
+ul.forces > li { align-items: center; }
+
+/* Une ligne de stat : le nom, la règle (bande visée et curseur), la valeur, la cible. */
+.ligne-stat { display: grid; grid-template-columns: minmax(130px, 1.2fr) minmax(80px, 2fr) auto 7.5em; gap: var(--e3); align-items: center; padding: var(--e2) 0; border-top: 1px solid var(--bord); }
+.stats .ligne-stat:first-child { border-top: 0; }
+.ligne-stat .cible { text-align: right; white-space: nowrap; }
+.regle { position: relative; height: 8px; border-radius: 4px; background: var(--carte-creux); border: 1px solid var(--bord); }
+.regle .bande { position: absolute; top: -1px; bottom: -1px; background: var(--choisi); border-inline: 1px solid var(--glace); }
+.regle .curseur { position: absolute; top: -5px; width: 12px; height: 16px; margin-left: -6px; border-radius: 4px; background: currentColor; box-shadow: 0 0 0 2px var(--carte); color: var(--doux); }
+.regle .curseur.teinte-alerte { color: var(--etat-alerte); }
+.regle .curseur.teinte-ok { color: var(--etat-ok); }
+@media (max-width: 560px) {
+  .ligne-stat { grid-template-columns: 1fr auto; }
+  .ligne-stat .regle { grid-column: 1 / -1; grid-row: 2; }
+  .ligne-stat .cible { grid-column: 1 / -1; text-align: left; }
+}
+
+.categorie { display: grid; gap: var(--e2); align-content: start; }
+.categorie-tete { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e3); }
+.categorie .stats { margin-top: var(--e2); border-top: 1px solid var(--bord); }
+.categorie .ligne-stat { grid-template-columns: minmax(110px, 1.3fr) minmax(60px, 1fr) auto; }
+.categorie .ligne-stat .cible { grid-column: 2 / -1; margin-top: calc(-1 * var(--e2)); }
+.categorie .qui .petit { white-space: normal; }

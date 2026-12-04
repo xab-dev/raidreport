@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Les chemins partent de web/ (icônes, Foudre, briques de la page) ; en local, la base est lue dans ../base/ -->
+  <base href="../">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <title>Leak Finder · RaidReport</title>
+  <meta name="theme-color" content="#a879ff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="foudre/foudre.css">
+  <link rel="stylesheet" href="foudre/socle.css">
+  <link rel="stylesheet" href="foudre/mouvement.css">
+  <link rel="stylesheet" href="raidreport.css">
+  <link rel="stylesheet" href="leak/leak.css">
+  <script type="module" src="leak/leak.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="haut">
+      <p class="sur-titre petit doux marque"><img src="favicon.svg" alt="" width="32" height="32">RaidReport · Leak Finder <span class="pastille">beta</span></p>
+      <nav class="menu gestes" aria-label="Pages">
+        <a class="bouton discret" href="./">Raid report</a>
+      </nav>
+      <div class="coin gestes">
+        <button id="theme" class="bascule" type="button" role="switch" aria-checked="false" aria-label="Day theme" title="Day / night">
+          <svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <span class="rond"></span>
+        </button>
+      </div>
+    </div>
+    <header class="tete">
+      <h1>Leak Finder</h1>
+      <p class="doux">Your numbers against players in the same role, over every log in the base.<br>Where you lose the most comes first.</p>
+    </header>
+    <p class="etat attention">Work in progress: the targets for each role are still being tuned, and they get fairer with every log shared. Updated after raid nights. <a href="./?share">Share your logs</a> to help.<br>There may be mistakes: if something looks off or you have an idea, tell us on <a href="https://discord.gg/h2ZfydSTjs" target="_blank" rel="noopener noreferrer">Discord</a>.</p>
+    <section class="carte avertissement interdit">
+      <p class="etat alerte">Fair play</p>
+      <p>The Leak Finder is here to help everyone improve, not to call people out. Using it to blame, mock or harass another player, in squad, on Discord or anywhere else, gets you banned from our Discord and from sharing logs here.</p>
+    </section>
+    <form id="cherche" class="barre">
+      <div class="recherche">
+        <label for="recherche" class="petit doux">Your name, or anyone’s</label>
+        <div class="gestes">
+          <input id="recherche" class="champ" type="search" placeholder="Character or account name" autocomplete="off">
+          <button class="bouton principal" type="submit">Find leaks</button>
+        </div>
+      </div>
+      <p id="base" class="petit doux"></p>
+    </form>
+    <p id="etat" class="etat info" hidden></p>
+    <div id="analyse"></div>
+    <footer class="petit doux pied">Unofficial fan site, not affiliated with ArenaNet or NCSOFT. Guild Wars 2 icons © ArenaNet LLC. All rights reserved.</footer>
+  </main>
+</body>
+</html>

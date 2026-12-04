@@ -51,22 +51,25 @@ $('recherche').addEventListener('input', (e) => {
   const exact = tous.find((l) => l.nom.toLowerCase() === cherche || l.compte.toLowerCase() === cherche);
   const debuts = tous.filter((l) => l.nom.toLowerCase().startsWith(cherche) || l.compte.toLowerCase().startsWith(cherche));
   const trouve = cherche ? exact ?? (debuts.length === 1 ? debuts[0] : null) : null;
+  // Un joueur reconnu : le Leak Finder devient l'action à faire.
+  $('leak').classList.toggle('discret', !trouve);
+  $('leak').classList.toggle('principal', !!trouve);
   if ((trouve?.compte ?? null) === moi) return;
   moi = trouve?.compte ?? null;
   afficher();
 });
 
-// Le Leak Finder reste local tant que la théorie n'est pas arrêtée : en ligne, le bouton reste « soon ».
-if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-  const b = $('leak');
-  b.disabled = false;
-  b.title = 'Tips to improve, from your own numbers (local only for now).';
-  b.querySelector('.pastille').textContent = 'local';
-  b.addEventListener('click', () => {
-    const nom = $('recherche').value.trim();
-    location.href = `leak/${nom ? `?player=${encodeURIComponent(nom)}` : ''}`;
-  });
-}
+// Le Leak Finder : un nom déjà tapé y mène droit, sinon sa fenêtre le demande.
+const versLeak = (nom) => (location.href = `leak/?player=${encodeURIComponent(nom)}`);
+$('leak').addEventListener('click', () => {
+  const nom = moi ?? $('recherche').value.trim();
+  if (nom) return versLeak(nom);
+  $('aide-leak').showModal();
+});
+$('leak-cherche').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ($('leak-nom').value.trim()) versLeak($('leak-nom').value.trim());
+});
 
 $('theme').addEventListener('click', () => {
   const clair = document.documentElement.dataset.theme !== 'clair';
@@ -109,6 +112,8 @@ else if (raid === null && !tesLogs) {
   if (passes) $('rapport').replaceChildren(passes);
   else etat('No raid published yet. Load your logs to see tonight’s report.');
 }
+// `?share` (lien du Leak Finder) ouvre la fenêtre de partage.
+if (params.has('share') && !$('aller-partage').hidden) $('aide-partage').showModal();
 // `?player=Name` ouvre directement un report perso.
 if (joueur && r) {
   $('recherche').value = joueur;

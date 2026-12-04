@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- gstatic, apis.google.com, googleapis, firebaseapp, recaptcha : le SDK Firebase et App Check de « Share your logs » (web/partage/), chargé au clic -->
+  <!-- gstatic, apis.google.com, googleapis, firebaseapp, recaptcha : le SDK Firebase et App Check de « Share my logs » (web/partage/), chargé à l'ouverture de sa fenêtre -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; connect-src 'self' https://dps.report https://*.dps.report https://api.github.com https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com/recaptcha/; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>RaidReport · unofficial GW2 fan site</title>
   <meta name="description" content="A WvW raid night on one page: rankings per minute played, the squad against the enemy, a tag rating.">
@@ -55,12 +55,16 @@
         <label for="recherche" class="petit doux">Your name, for your own report</label>
         <div class="gestes">
           <input id="recherche" class="champ" type="search" list="pseudos" placeholder="Character or account name" autocomplete="off">
-          <button id="leak" class="bouton discret bientot" type="button" disabled title="Tips to improve, from your own numbers. Coming in the next version.">Leak Finder <span class="pastille">soon</span></button>
+          <button id="leak" class="bouton discret" type="button" title="Where your nights leak, against players in the same role">Leak Finder</button>
         </div>
         <datalist id="pseudos"></datalist>
       </div>
       <p class="accueil-seul doux">Played tonight? Load your own logs to see the night’s report now.</p>
-      <button id="charger" class="bouton principal" type="button">Load my logs</button>
+      <div class="gestes">
+        <button class="bouton accueil-seul" type="button" data-fenetre="leak">Leak Finder</button>
+        <button id="aller-partage" class="bouton" type="button" data-fenetre="partage" hidden>Share my logs</button>
+        <button id="charger" class="bouton principal" type="button">Load my logs</button>
+      </div>
       <input id="fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
     </div>
     <p id="etat" class="etat info" hidden></p>
@@ -90,19 +94,38 @@
       <li><strong>Where they go.</strong> One file per fight, saved on its own in <code class="chemin">Documents\Guild Wars 2\addons\arcdps\arcdps.cbtlogs</code>. Nothing else to do: keep that folder.</li>
       <li><strong>Healing and barrier.</strong> Add the healing stats addon: download <code>arcdps_healing_stats.dll</code> from <a href="https://github.com/Krappa322/arcdps_healing_stats/releases" target="_blank" rel="noopener noreferrer">its GitHub page</a>, put it next to <code>d3d11.dll</code>, and check that its EVTC logging is on in its options. It only counts in the logs of the player who has it.</li>
       <li><strong>Your own report.</strong> On this site, "Load my logs" and pick the <code>arcdps.cbtlogs</code> folder: the page takes the latest night. Converting the logs uploads each fight to dps.report, where it gets a public link.</li>
+      <li><strong>Help the Leak Finder.</strong> "Share my logs", next to "Load my logs", adds your fights to the comparison it is built on.</li>
     </ol>
-    <section id="partage" class="partage" hidden>
-      <h4>Share your logs</h4>
-      <p>Help us build the Leak Finder: fights from many squads make fairer targets for every role. Sign in with Google (it keeps bots out), then pick your logs from after the last balance patch (10 November 2026).</p>
+    <button class="bouton principal fermer" type="button">Close</button>
+  </dialog>
+
+  <dialog class="fenetre carte aide" id="aide-leak" aria-labelledby="aide-leak-titre">
+    <h3 id="aide-leak-titre">Leak Finder <span class="pastille">beta</span></h3>
+    <p>Your numbers against players in the same role, over every shared log since the last balance patch: where you lose the most comes first, and what you do well. Still being tuned, and fairer with every log shared.</p>
+    <form id="leak-cherche" class="recherche">
+      <label for="leak-nom" class="petit doux">Your name, or anyone’s</label>
+      <div class="gestes">
+        <input id="leak-nom" class="champ" type="search" placeholder="Character or account name" autocomplete="off" required>
+        <button class="bouton principal" type="submit">Find leaks</button>
+      </div>
+    </form>
+    <button class="bouton fermer" type="button">Close</button>
+  </dialog>
+
+  <dialog class="fenetre carte aide" id="aide-partage" aria-labelledby="aide-partage-titre">
+    <h3 id="aide-partage-titre">Share my logs</h3>
+    <p><strong>The Leak Finder</strong> (beta) shows where your nights leak: the numbers where you fall behind players of the same role (strips for a Spellbreaker, boons for a support…), each with a target to reach.</p>
+    <p>Fair targets need fights from many squads, not only ours: share yours to build it. Sign in with Google (it keeps bots out), then pick your logs from after the last balance patch (10 November 2026).</p>
+    <section id="partage" class="partage">
       <p class="petit doux">What we keep: each fight’s numbers for every squad member, with character and account names without the 4-digit number, so a player’s nights add up. Nobody outside the squad. Your fights are stored under an anonymous id; your Google address stays in our sign-in list only. <code>.zevtc</code> files are converted on dps.report first, where each fight gets a public link. Delete everything you shared from here; anyone named in a log can ask us on Discord. <a href="privacy.html">Privacy</a></p>
       <div class="gestes">
-        <button id="partage-charger" class="bouton" type="button">Sign in with Google</button>
+        <button id="partage-charger" class="bouton principal" type="button">Sign in with Google</button>
         <button id="partage-effacer" class="lien" type="button" hidden>Delete what I shared</button>
       </div>
       <p id="partage-etat" class="petit doux" aria-live="polite"></p>
       <input id="partage-fichiers" type="file" accept=".json,.zevtc,.evtc" multiple hidden>
     </section>
-    <button class="bouton principal fermer" type="button">Close</button>
+    <button class="bouton fermer" type="button">Close</button>
   </dialog>
 </body>
 </html>

@@ -162,13 +162,9 @@ h2 .icone, h3 .icone { width: 24px; height: 24px; margin-right: var(--e2); verti
 .recherche .gestes { flex-wrap: nowrap; }
 .recherche .champ { flex: 1; min-width: 0; }
 .recherche .pastille { margin-left: var(--e1); }
-/* Pas encore là : un mot grisé, sans le cadre en pointillés qui attire l'œil. */
-.bouton.bientot:disabled { border-color: transparent; white-space: nowrap; }
-.bouton.bientot .pastille { color: var(--efface); border-color: var(--bord); }
 dialog.aide { max-width: 620px; }
-/* « Share your logs » sous les étapes : séparé par un filet, le bouton Close reste la seule action principale. */
-.partage { display: grid; gap: var(--e2); margin-bottom: var(--e4); padding-top: var(--e3); border-top: 1px solid var(--bord); }
-.partage h4 { margin: 0; font: 600 var(--t-sous) var(--titres); }
+#leak-cherche { margin: var(--e3) 0 var(--e4); max-width: none; }
+.partage { display: grid; gap: var(--e2); margin-bottom: var(--e4); }
 dialog.aide ul, dialog.aide ol { padding-left: 1.2em; display: grid; gap: var(--e2); margin: var(--e3) 0 var(--e4); }
 /* Un morceau à taper ou à coller : encadré, et d'un bloc. Seul un chemin long peut se couper. */
 dialog.aide code { font-size: .92em; padding: 1px 6px; border: 1px solid var(--bord); border-radius: 4px; background: var(--carte-creux); white-space: nowrap; }
@@ -204,8 +200,6 @@ h2 .icone.metier { width: 30px; height: 30px; vertical-align: -5px; }
   .haut .coin { gap: var(--e1); flex-wrap: nowrap; }
   /* Moins de 16 px, et Safari zoome sur le champ dès qu'on le touche. */
   .recherche .champ { font-size: 16px; }
-  /* Le Leak Finder « soon » prenait la moitié du champ. */
-  .recherche .bientot { display: none; }
   .banniere { min-height: 220px; padding: var(--e4) var(--e3); }
   .banniere h1 { font-size: 52px; }
   .commandant .note { gap: var(--e3); }
