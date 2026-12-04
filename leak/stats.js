@@ -181,6 +181,8 @@ export const SEUILS = {
   referenceMin: 5,
   // Une stat de la section Team se lit sur 5 fights au moins (un taux sur 2 fights ne dit rien).
   fightsEquipe: 5,
+  // La section Team ne lit que les fights d'un squad de 10 joueurs et plus (Xavier, 2026-12-05) : un petit groupe n'est pas un squad.
+  squadEquipe: 10,
   // L'échantillon d'un joueur : sous 1 h, une première indication ; dès 5 h, des bandes qui ne bougent plus guère.
   minutesMin: 60, minutesReco: 300,
   // La bande visée : le quart du milieu de la référence (du 25e au 75e centile).

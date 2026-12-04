@@ -9,12 +9,12 @@ const MINUTE = 60000;
 const issue = () => ({ fights: 0, gagnes: 0 });
 const mediane = (xs) => medianePonderee(xs.map((x) => [x, 1]));
 
-// Une équipe par compte qui a tenu le tag : ses fights, sommés. Un fight lu avant la base 4 (sans `equipe`) n'y entre pas.
+// Une équipe par compte qui a tenu le tag : ses fights d'un vrai squad, sommés.
 export function equipes(base) {
   const parCompte = new Map();
   for (const f of base.fights) {
     const tag = f.joueurs.find((j) => j.tag);
-    if (!tag || !f.equipe) continue;
+    if (!tag || !f.equipe || f.joueurs.length < SEUILS.squadEquipe) continue;
     const e = parCompte.get(tag.compte) ?? {
       cle: `${tag.compte}|equipe`, compte: tag.compte, role: 'commandant', profession: null, noms: new Set(), nuits: new Set(),
       fights: 0, ms: 0, gagnes: 0, perdus: 0, kills: 0, morts: 0, downs: 0, downsEnnemis: 0, ennemis: 0, presents: 0,

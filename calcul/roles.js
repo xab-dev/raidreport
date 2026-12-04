@@ -21,9 +21,10 @@ export const SEUILS_ROLES = { presenceMin: 30000, healFort: 0.7, healGroupe: 0.5
 // Main support d'abord, même quand ils soignent beaucoup : leur soin est passif (Xavier, 2026-12-03, tant que la méta tient).
 const MAIN_SUPPORT = new Set(['Firebrand', 'Luminary']);
 // Les DPS dont le strip est le job (Xavier, 2026-12-03) : jugés sur leurs strips même un soir où ils strippent peu, sinon
-// la fuite deviendrait un rôle. Chrono, Mirage, Soulbeast strippent en bonus : DPS, sauf un build strip, lu à 15 strips/min
-// (la médiane des strippers de la base est à 25–33 par fight ; Mirage et Reaper plafonnent vers 10).
-const STRIP = new Set(['Spellbreaker', 'Necromancer', 'Reaper']);
+// la fuite deviendrait un rôle ; le Scourge aussi (Xavier, 2026-12-05 : plus méta, peu joué). Chrono, Mirage, Soulbeast strippent
+// en bonus : DPS, sauf un build strip, lu à 15 strips/min (la médiane des strippers de la base est à 25–33 par fight ;
+// Mirage et Reaper plafonnent vers 10 ; vérifié le 2026-12-05 : les autres DPS à 0,4–1,6 en médiane).
+const STRIP = new Set(['Spellbreaker', 'Necromancer', 'Reaper', 'Scourge']);
 const strippe = (j) => STRIP.has(j.profession) || j.strips / (j.ms / 60000) >= SEUILS_ROLES.stripFort;
 const scores = (j) => {
   const m = j.ms / 60000;
