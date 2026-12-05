@@ -20,9 +20,6 @@ export const STATS = [
   { cle: 'downContribution', titre: 'Down contribution', icone: 'degats', categorie: 'offense', sens: 1, unite: '/min', valeur: parMin('downContribution'),
     poids: { dps: 3, strip: 1.5 }, fuite: 'your damage puts too few enemies down',
     pourquoi: 'Down contribution is the damage that actually drops enemies: hit the blob on the commander’s push, with the others, not stragglers or walls.' },
-  { cle: 'efficacite', titre: 'Damage efficiency', icone: 'degats', categorie: 'offense', sens: 1, unite: '%', d: 1, valeur: part('downContribution', 'degats'),
-    poids: { dps: 1, strip: 0.5 }, fuite: 'too much of your damage is wasted',
-    pourquoi: 'A low share means your damage lands where it downs nobody: outside the team burst, on targets healed back up, or on players safe behind their blob.' },
   { cle: 'synchro', titre: 'Damage in the bursts', icone: 'degats', categorie: 'offense', sens: 1, unite: '%', valeur: part('degatsBurst', 'degatsSerie'),
     applicable: (p) => p.degatsSerie > 0, minutes: (p) => p.minSerie, poids: { dps: 1.5, strip: 1 }, fuite: 'your damage lands outside the squad’s bursts',
     detail: () => 'The bursts: the fifth of each fight’s seconds where the squad hits hardest.',
@@ -120,9 +117,10 @@ const assezFights = (n) => (q) => n(q) >= SEUILS.fightsEquipe;
 const premiers = (cle) => (q) => q[cle].nous.fights + q[cle].eux.fights;
 
 export const STATS_EQUIPE = [
-  { cle: 'victoires', titre: 'Fights won', icone: 'degats', categorie: 'issue', sens: 1, unite: '%', valeur: (q) => sur(q.gagnes, q.fights),
-    assez: assezFights((q) => q.fights), poids: POIDS(2), fuite: 'your squad loses too many fights',
-    pourquoi: 'A fight is won when we kill more than we lose. The categories below say where the lost ones slip away.' },
+  // Sur les fights décidés : les nuls (0 à 0 compris) ne comptent pas, sinon les escarmouches loggées font baisser le taux (Xavier, 2026-12-05).
+  { cle: 'victoires', titre: 'Fights won', icone: 'degats', categorie: 'issue', sens: 1, unite: '%', valeur: (q) => sur(q.gagnes, q.gagnes + q.perdus),
+    assez: assezFights((q) => q.gagnes + q.perdus), poids: POIDS(2), fuite: 'your squad loses too many fights',
+    pourquoi: 'A fight is won when we kill more than we lose; even fights don’t count. The categories below say where the lost ones slip away.' },
   { cle: 'kd', titre: 'KD', icone: 'morts', categorie: 'issue', sens: 1, unite: '', d: 2, valeur: (q) => (q.morts ? q.kills / q.morts : null),
     assez: assezFights((q) => q.fights), poids: POIDS(2), fuite: 'your squad trades badly',
     pourquoi: 'Kills for each death of ours: a squad that dies a lot wins fights and still bleeds players to the spawn.' },

@@ -19,6 +19,7 @@ export const ROLES = {
 // un healer ~20 000 heal et ~20 cleanses/min, une stab ~250 s/min, un DPS ~100 000 dégâts/min.
 export const SEUILS_ROLES = { presenceMin: 30000, healFort: 0.7, healGroupe: 0.5, stabFort: 200, stabGroupe: 100, stripFort: 15 };
 // Main support d'abord, même quand ils soignent beaucoup : leur soin est passif (Xavier, 2026-12-03, tant que la méta tient).
+// Aucun autre rôle forcé : Troubadour healer ou support, Chrono et Revenant support ou DPS, les chiffres tranchent (Xavier, 2026-12-05).
 const MAIN_SUPPORT = new Set(['Firebrand', 'Luminary']);
 // Les DPS dont le strip est le job (Xavier, 2026-12-03) : jugés sur leurs strips même un soir où ils strippent peu, sinon
 // la fuite deviendrait un rôle ; le Scourge aussi (Xavier, 2026-12-05 : plus méta, peu joué). Chrono, Mirage, Soulbeast strippent
