@@ -1,12 +1,14 @@
 // La base du Leak Finder : une fiche par fight, une ligne par membre du squad, des totaux bruts.
 // Elle se remplit par `npm run base` (outils/base.mjs) ; les ratios et les rôles se font à la lecture (analyse.js).
-import { ajouteFace, BOONS, instant, nouvelleFace, spike } from './rapport.js';
+import { ajouteFace, BOONS, instant, nouvelleFace, secondesDonnees, spike } from './rapport.js';
 import { BOONS_SUPPORT, SORTS, STAB } from './reduire.js';
 
 // Version 3 (2026-12-03) : les comptes sans leur numéro (`Nom` au lieu de `Nom.1234`).
 // Version 4 (2026-12-04) : `equipe`, le fight vu du squad entier, pour la section Team (les commandants).
+// Version 5 (2026-12-05) : boons donnés rapportés à la durée du fight, spikes et synchro sur les joueurs ennemis, soin aux
+// autres, stab sur soi en vie, dégâts reçus hors du temps à terre (docs/METHODE.md).
 // Une base d'une autre version se reconstruit depuis les logs (outils/base.mjs) : `equipe` ne se déduit pas d'une fiche.
-export const VERSION = 4;
+export const VERSION = 5;
 export const baseVide = () => ({ version: VERSION, fights: [], fichiers: {} });
 
 // Le compte sans son numéro : assez pour cumuler un joueur d'une soirée à l'autre, rien de plus (Xavier, 2026-12-03).
@@ -32,14 +34,14 @@ function quiTombe(membres, ennemis, cle) {
 export const BURST = { part: 0.2 };
 const parSeconde = (s) => s.slice(1).map((x, t) => x - s[t]);
 function secondesDeBurst(membres) {
-  const series = membres.map((p) => p.damage1S?.[0]).filter(Boolean).map(parSeconde);
+  const series = membres.map((p) => p.degatsSurJoueurs1S?.[0]).filter(Boolean).map(parSeconde);
   if (!series.length) return null;
   const squad = Array.from({ length: Math.max(...series.map((s) => s.length)) }, (_, t) => series.reduce((a, s) => a + (s[t] ?? 0), 0));
   const fortes = squad.map((x, t) => [x, t]).filter(([x]) => x > 0).sort((a, b) => b[0] - a[0]);
   return new Set(fortes.slice(0, Math.ceil(fortes.length * BURST.part)).map(([, t]) => t));
 }
 function burst(p, secondes) {
-  const s = p.damage1S?.[0];
+  const s = p.degatsSurJoueurs1S?.[0];
   if (!secondes || !s?.length) return { degatsBurst: 0, degatsSerie: 0 };
   return { degatsBurst: parSeconde(s).reduce((a, x, t) => a + (secondes.has(t) ? x : 0), 0), degatsSerie: s.at(-1) - s[0] };
 }
@@ -57,8 +59,8 @@ function equipe(f, membres) {
     kills: ennemis.reduce((a, t) => a + t.defenses[0].deadCount, 0),
     downsEnnemis: ennemis.reduce((a, t) => a + t.defenses[0].downCount, 0),
     face,
-    spike: pic((p) => p.damage1S?.[0]),
-    spikeSoin: pic((p) => p.extHealingStats?.healing1S?.[0]),
+    spike: pic((p) => p.degatsSurJoueurs1S?.[0]),
+    spikeSoin: pic((p) => p.soinAllies1S?.[0]),
     premierDown: quiTombe(membres, ennemis, 'down'),
     premiereMort: quiTombe(membres, ennemis, 'dead'),
   };
@@ -83,7 +85,6 @@ const WVW = 1; // `triggerID` d'Elite Insights pour un log WvW
 // Une salve : des puits à moins de 10 s les uns des autres.
 export const PUITS = { fenetre: 5000, salve: 10000 };
 
-const generation = (p, id) => p.squadBuffs?.find((b) => b.id === id)?.buffData[0].generation ?? 0;
 const donne = (parCible, i, champ) => parCible.reduce((a, c, k) => a + (k === i ? 0 : c[0][champ]), 0);
 const arrondi = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 const poses = (p, id) => (p.rotation ?? []).filter((r) => r.id === id).flatMap((r) => r.skills.map((s) => s.castTime));
@@ -143,9 +144,10 @@ export function ficheFight(f) {
       heal: addon ? donne(p.extHealingStats?.outgoingHealingAllies ?? [], index.get(p), 'healing') : null,
       barriere: addon ? donne(p.extBarrierStats?.outgoingBarrierAllies ?? [], index.get(p), 'barrier') : null,
       ...Object.fromEntries(Object.entries(DONNES).map(([k, { id, empile }]) =>
-        [k, arrondi((empile ? 1 : 0.01) * generation(p, id) * autres * (ms / 1000))])),
-      stabSurSoi: p.buffUptimes?.find((b) => b.id === STAB)?.buffData[0].uptime ?? 0,
-      morts: d.deadCount, downs: d.downCount, degatsRecus: d.damageTaken, esquives: d.dodgeCount ?? 0, blocks: d.blockedCount,
+        [k, arrondi(secondesDonnees(p, id, empile, autres, f.durationMS))])),
+      stabSurSoi: (p.buffUptimesActive ?? p.buffUptimes)?.find((b) => b.id === STAB)?.buffData[0].uptime ?? 0,
+      // Les coups pris à terre suivent un down, déjà compté : le reçu dit où l'on se tient debout.
+      morts: d.deadCount, downs: d.downCount, degatsRecus: d.damageTaken - (d.downedDamageTaken ?? 0), esquives: d.dodgeCount ?? 0, blocks: d.blockedCount,
       ...desPuits.get(p),
       ...burst(p, bursts),
     };

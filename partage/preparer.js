@@ -12,8 +12,8 @@ export const TAILLE_MAX = 900000;
 // Trop gros : le fight part sans ses séries (spikes et synchro du burst inconnus) plutôt que pas du tout.
 function sansSeries(f) {
   for (const p of f.players) {
-    delete p.damage1S;
-    if (p.extHealingStats) delete p.extHealingStats.healing1S;
+    delete p.degatsSurJoueurs1S;
+    delete p.soinAllies1S;
   }
   return f;
 }

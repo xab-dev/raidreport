@@ -131,7 +131,7 @@ export const STATS_EQUIPE = [
     pourquoi: 'Under 1, the enemy bombs land and ours don’t: push together, on the call, and get out of their fields.' },
   { cle: 'spike', titre: 'Burst per player', icone: 'degats', categorie: 'combat', sens: 1, unite: '', valeur: (q) => q.spikeMedian,
     assez: assezFights((q) => q.spikes.length), poids: POIDS(1), fuite: 'your bombs hit softly',
-    detail: (q) => `Each fight’s best 3 seconds of squad damage, split by the players present. Your squad’s record: ${Math.round(q.spikeMax / 1000)}k in 3 seconds.`,
+    detail: (q) => `Each fight’s best 3 seconds of squad damage on enemy players, split by the players present. Your squad’s record: ${Math.round(q.spikeMax / 1000)}k in 3 seconds.`,
     pourquoi: 'A bomb downs a blob only when everyone fires at once: wells, strips, CC and burst on the same call.' },
   { cle: 'finition', titre: 'Downs finished', icone: 'morts', categorie: 'combat', sens: 1, unite: '%', valeur: (q) => sur(q.kills, q.downsEnnemis),
     poids: POIDS(1.5), fuite: 'downed enemies get back up',

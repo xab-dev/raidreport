@@ -138,8 +138,8 @@ export function personnel(r, moi) {
     .map((s) => ({ titre: s.titre, places: s.cles.map(place).filter(Boolean) }))
     .filter((g) => g.places.length);
   if (!groupes.length) return null;
-  // Sa présence entière : une ligne restreinte à un rôle (`role`) n'en compte qu'une partie.
-  const { l } = groupes.flatMap((g) => g.places).find((p) => !p.l.role) ?? groupes[0].places[0];
+  // Sa présence entière : une ligne restreinte à un rôle (`role`) ou aux fights avec l'addon de soin n'en compte qu'une partie.
+  const { l } = groupes.flatMap((g) => g.places).find((p) => !p.l.role && !p.c.addon) ?? groupes[0].places[0];
   // Zéro : pas son rôle ce soir, un rang n'y voudrait rien dire.
   const tuile = ({ c, l, rang, sur }) => h('li', { class: !l.valeur ? 'vide' : rang <= 3 ? 'podium' : '' },
     h('span', { class: 'petit doux' }, icone(c.icone ?? c.cle), c.titre),

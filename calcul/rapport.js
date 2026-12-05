@@ -23,8 +23,9 @@ export const medianePonderee = (paires) => {
 export const instant = (std) => Date.parse(std.replace(' ', 'T').replace(' ', ''));
 
 const generation = (p, id) => p.squadBuffs?.find((b) => b.id === id)?.buffData[0].generation ?? 0;
-// EI donne la génération moyenne par autre membre du squad : × autres membres × durée = secondes données.
-const secondesDonnees = (p, id, empile, autres, ms) => (empile ? 1 : 0.01) * generation(p, id) * autres * (ms / 1000);
+// EI donne la génération moyenne par autre membre du squad, rapportée à la durée du fight (pas au temps du donneur) :
+// × autres membres × durée du fight = secondes données (vérifié le 2026-12-05 contre ce que chaque receveur dit avoir reçu).
+export const secondesDonnees = (p, id, empile, autres, dureeMs) => (empile ? 1 : 0.01) * generation(p, id) * autres * (dureeMs / 1000);
 
 // Addon healing stats : soin et barrière donnés aux autres joueurs, par cible (index dans players). Sans l'addon, zéro.
 const donne = (parCible, i, champ) => (parCible ?? []).reduce((a, c, k) => a + (k === i ? 0 : c[0][champ]), 0);
@@ -53,7 +54,7 @@ export function spike(series) {
   }
   return meilleur;
 }
-// Un log sans les séries (réduit avant le 2026-12-04) n'a pas de spike.
+// Un log sans les séries (réduit avant le 2026-12-05, reduire.js) n'a pas de spike.
 const pic = (serie) => spike([serie ?? []])?.valeur ?? null;
 const record = (parts, champ) => Math.max(0, ...parts.map((x) => x[champ] ?? 0)) || null;
 
@@ -81,7 +82,7 @@ function sesFights(j, champ) {
   const ailleurs = j.parts.some((x) => x.tenu && x.tenu !== 'commandant' && !m.roles.includes(x.tenu));
   return dedans.length && ailleurs ? { parts: dedans, role: m.comme } : { parts: j.parts };
 }
-const somme = (parts, champ) => parts.reduce((a, x) => a + x[champ], 0);
+const somme = (parts, champ) => parts.reduce((a, x) => a + (x[champ] ?? 0), 0);
 
 export function rapport(fights) {
   const joueurs = new Map();
@@ -128,6 +129,7 @@ export function rapport(fights) {
     }
 
     // Ce que chacun a fait ce fight-là ; son rôle se lit sur tout le groupe (roles.js), le soin y est inconnu sans l'addon.
+    const addon = squad.some((p) => p.extHealingStats);
     const parts = squad.map((p) => {
       const ms = p.activeTimes[0];
       return {
@@ -136,16 +138,16 @@ export function rapport(fights) {
         strips: p.support[0].boonStrips, stripsDown: p.support[0].boonStripDownContribution ?? 0,
         cleanses: p.support[0].condiCleanse, mitigation: mitiges(p.defenses[0]),
         cc: p.statsAll[0].appliedCrowdControl ?? 0, ccDown: p.statsAll[0].appliedCrowdControlDownContribution ?? 0,
-        heal: donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing'),
-        barriere: donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier'),
-        spikeDegats: pic(p.damage1S?.[0]), spikeSoin: pic(p.extHealingStats?.healing1S?.[0]),
-        ...Object.fromEntries(Object.entries(BOONS).map(([k, { id, empile }]) => [k, secondesDonnees(p, id, empile, autres, ms)])),
+        // Sans l'addon dans le fight, le soin est inconnu, pas nul : ces minutes-là ne comptent pas dans son ratio.
+        heal: addon ? donne(p.extHealingStats?.outgoingHealingAllies, index.get(p), 'healing') : null,
+        barriere: addon ? donne(p.extBarrierStats?.outgoingBarrierAllies, index.get(p), 'barrier') : null,
+        spikeDegats: pic(p.degatsSurJoueurs1S?.[0]), spikeSoin: pic(p.soinAllies1S?.[0]),
+        ...Object.fromEntries(Object.entries(BOONS).map(([k, { id, empile }]) => [k, secondesDonnees(p, id, empile, autres, f.durationMS)])),
       };
     });
-    const addon = squad.some((p) => p.extHealingStats);
     const entrees = squad.map((p, i) => ({
-      ...parts[i], groupe: p.group, tag: Boolean(p.hasCommanderTag), heal: addon ? parts[i].heal : null,
-      ...Object.fromEntries(Object.entries(BOONS_SUPPORT).map(([k, id]) => [k, secondesDonnees(p, id, false, autres, parts[i].ms)])),
+      ...parts[i], groupe: p.group, tag: Boolean(p.hasCommanderTag),
+      ...Object.fromEntries(Object.entries(BOONS_SUPPORT).map(([k, id]) => [k, secondesDonnees(p, id, false, autres, f.durationMS)])),
     }));
     const roles = rolesDuFight(entrees);
 
@@ -172,10 +174,11 @@ export function rapport(fights) {
   const ligne = (j, valeur, extra = {}) => ({ compte: j.compte, nom: j.nom, profession: j.profession, minutes: j.ms / MINUTE, valeur, ...extra });
   const parMinute = (champ, extra) => liste
     .map((j) => {
-      const { parts, role } = sesFights(j, champ);
+      const { parts: tous, role } = sesFights(j, champ);
+      const parts = tous.filter((x) => x[champ] !== null); // le soin d'un fight sans l'addon
       const minutes = somme(parts, 'ms') / MINUTE;
       const total = somme(parts, champ);
-      return { compte: j.compte, nom: j.nom, profession: role ? parts.at(-1).profession : j.profession, minutes, valeur: total / minutes, total,
+      return { compte: j.compte, nom: j.nom, profession: role ? tous.at(-1).profession : j.profession, minutes, valeur: minutes ? total / minutes : 0, total,
         ...(role && { role }), ...extra?.(parts) };
     })
     .sort((a, b) => b.valeur - a.valeur);
@@ -213,7 +216,7 @@ export function rapport(fights) {
     cc: parMinute('cc', (ps) => ({ ccDown: somme(ps, 'ccDown') })),
     // Un joueur seul pèse peu face à l'ennemi : ces chiffres se lisent en squad, donnés face à reçus.
     squad: face,
-    // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas. Le spike de soin compte le soin sur soi (`healing1S` d'EI).
+    // Seuls ceux qui ont l'addon ont un soin : les autres ne se classent pas.
     heal: parMinute('heal', (ps) => ({ spike: record(ps, 'spikeSoin') })).filter((l) => l.total > 0),
     barriere: parMinute('barriere').filter((l) => l.total > 0),
     boons: Object.fromEntries(Object.keys(BOONS).map((k) => [k, parMinute(k)])),
